@@ -168,6 +168,53 @@ for (const [native, zh] of [
 }
 assert.equal(tr('Gargantuaskin Fending'), null, '不虚构未观察的卡冈图亚革职能');
 assert.equal(tr('Thunderyards Fending'), null, '不虚构未观察的落雷绢职能');
+for (const [native, zh] of [
+  ['Chondrite Maiming', '球粒陨石制敌套装'],
+  ['Ophiotauroskin Aiming', '蛇牛革精准套装'],
+  ['Ophiotauroskin Casting', '蛇牛革咏咒套装'],
+  ['Ophiotauroskin Healing', '蛇牛革治愈套装'],
+  ['Ophiotauroskin Scouting', '蛇牛革游击套装'],
+]) {
+  assert.equal(tr(native), zh, native + ' 按官方装备前缀和职能翻译');
+  assert.equal(tr(native + ' Set'), zh, native + ' 不重复添加套装后缀');
+  assert.ok(api.suggestECGearsetsByZh(zh).some(row => row.native === native),
+    native + ' 应可通过中文套装名检索');
+}
+for (const [native, zh] of [
+  ["Classical Dimachaerius's", '古典风格双剑斗士套装'],
+  ["Classical Eques's", '古典风格骑士套装'],
+  ["Classical Hoplomachus's", '古典风格剑斗士套装'],
+  ["Classical Medicus's", '古典风格医护兵套装'],
+  ["Classical Sagittarius's", '古典风格弓斗士套装'],
+  ["Classical Secutor's", '古典风格拳斗士套装'],
+  ["Classical Signifer's", '古典风格旗手套装'],
+  ["Isle Explorer's (Culottes)", '海岛探险者及膝裤组合'],
+  ["Isle Explorer's (Trousers)", '海岛探险者软甲裤组合'],
+  ["Isle Farmhand's (Cutoffs)", '海岛农场磨边短裤组合'],
+  ["Isle Farmhand's (Widebottoms)", '海岛农场宽松裤组合'],
+  ["Makai Harbinger's", '魔戒斗师·刃装束·阳'],
+  ["Makai Harrower's", '魔戒斗师·刃装束·阴'],
+  ["Makai Vanbreaker's", '魔戒军师装束·阴'],
+  ["Makai Vanguard's", '魔戒军师装束·阳'],
+  ["Virtu Aoido's", '美德叙诗套装'],
+]) {
+  assert.equal(tr(native), zh, native + ' 使用官方 Item 名称');
+  assert.equal(tr(native + ' Set'), zh, native + ' 不重复添加套装后缀');
+  assert.ok(api.suggestECGearsetsByZh(zh).some(row => row.native === native),
+    native + ' 应可通过中文套装名检索');
+}
+for (const [native, zh] of [
+  ['Golden Tora Kabuto', '金漆猛虎武士盔'],
+  ['Silver Tora Kabuto', '银漆猛虎武士盔'],
+  ["Little Lady's Crown", '公主迷你王冠'],
+  ['Street (Jacket)', '街头外套'],
+  ['Street (Top)', '街头上装'],
+]) {
+  assert.equal(tr(native), zh, native + ' 使用官方单件物品名称');
+  assert.equal(tr(native + ' Set'), zh, native + ' 不添加虚构的套装后缀');
+  assert.ok(api.suggestECGearsetsByZh(zh).some(row => row.native === native),
+    native + ' 应可通过中文单件名称检索');
+}
 for (const [role, zhRole] of Object.entries({
   Fending: '御敌', Maiming: '制敌', Striking: '强袭', Scouting: '游击',
   Aiming: '精准', Casting: '咏咒', Healing: '治愈',
@@ -319,7 +366,25 @@ for (const [id, zh] of [
   ["39260","威望光之王冠"],["39261","威望光之铠甲"],["39262","威望光之手铠"],
   ["39263","威望光之裤甲"],["39264","威望光之铠靴"],
   ["39280","威望风魔眼带·阴"],["39281","威望风魔之衣·阴"],["39282","威望风魔手甲·阴"],
-  ["39283","威望风魔之袴·阴"],["39284","威望风魔缠足·阴"]
+  ["39283","威望风魔之袴·阴"],["39284","威望风魔缠足·阴"],
+  ["32804","金漆猛虎武士盔"],["32805","银漆猛虎武士盔"],["35857","公主迷你王冠"],
+  ["36827","街头上装"],["36831","街头外套"],
+  ["34706","球粒陨石制敌上装"],["34707","球粒陨石制敌手套"],
+  ["34716","蛇牛革精准上装"],["34719","蛇牛革精准长靴"],
+  ["34721","蛇牛革游击上装"],["34726","蛇牛革治愈上装"],["34729","蛇牛革治愈长靴"],
+  ["34731","蛇牛革咏咒上装"],["34734","蛇牛革咏咒皮靴"],
+  ["35040","古典风格剑斗士头甲"],["35041","古典风格剑斗士兜甲"],["35042","古典风格剑斗士袖甲"],["35043","古典风格剑斗士三角裤"],["35044","古典风格剑斗士胫甲"],
+  ["35045","古典风格骑士头甲"],["35046","古典风格骑士长衣"],["35047","古典风格骑士袖甲"],["35048","古典风格骑士三角裤"],["35049","古典风格骑士战靴"],
+  ["35050","古典风格拳斗士面具"],["35051","古典风格拳斗士兜甲"],["35052","古典风格拳斗士袖甲"],["35053","古典风格拳斗士三角裤"],["35054","古典风格拳斗士战靴"],
+  ["35055","古典风格弓斗士头甲"],["35056","古典风格弓斗士长衣"],["35057","古典风格弓斗士腕环"],["35058","古典风格弓斗士三角裤"],["35059","古典风格弓斗士战靴"],
+  ["35060","古典风格双剑斗士面具"],["35061","古典风格双剑斗士兜甲"],["35062","古典风格双剑斗士袖甲"],["35063","古典风格双剑斗士三角裤"],["35064","古典风格双剑斗士战靴"],
+  ["35065","古典风格医护兵月桂冠"],["35066","古典风格医护兵长衣"],["35067","古典风格医护兵腕环"],["35068","古典风格医护兵三角裤"],["35069","古典风格医护兵战靴"],
+  ["35070","古典风格旗手角冠"],["35071","古典风格旗手长衣"],["35072","古典风格旗手半指护手"],["35073","古典风格旗手裙裤"],["35074","古典风格旗手战靴"],
+  ["45448","美德叙诗套装"],
+  ["45479","海岛农场宽松裤组合"],["45480","海岛农场磨边短裤组合"],
+  ["45481","海岛探险者软甲裤组合"],["45482","海岛探险者及膝裤组合"],
+  ["50502","魔戒军师装束·阳"],["50503","魔戒军师装束·阴"],
+  ["50504","魔戒斗师·刃装束·阳"],["50505","魔戒斗师·刃装束·阴"]
 ]) {
   assert.equal(officialById.get(id), zh, '国服物品表 ID ' + id);
 }
@@ -362,6 +427,29 @@ for (const [en, zh] of [
   ['Thunderyards Silk Trousers of Scouting', '落雷绢游击软甲裤'],
   ['Thunderyards Silk Vest of Gathering', '落雷绢大地坎肩'],
   ['Thunderyards Silk Culottes of Gathering', '落雷绢大地宽松七分裤'],
+  ['Chondrite Top of Maiming', '球粒陨石制敌上装'],
+  ['Chondrite Gloves of Maiming', '球粒陨石制敌手套'],
+  ['Ophiotauroskin Top of Aiming', '蛇牛革精准上装'],
+  ['Ophiotauroskin Boots of Aiming', '蛇牛革精准长靴'],
+  ['Ophiotauroskin Top of Scouting', '蛇牛革游击上装'],
+  ['Ophiotauroskin Top of Healing', '蛇牛革治愈上装'],
+  ['Ophiotauroskin Boots of Healing', '蛇牛革治愈长靴'],
+  ['Ophiotauroskin Top of Casting', '蛇牛革咏咒上装'],
+  ['Ophiotauroskin Boots of Casting', '蛇牛革咏咒皮靴'],
+  ['Golden Tora Kabuto', '金漆猛虎武士盔'],
+  ['Silver Tora Kabuto', '银漆猛虎武士盔'],
+  ["Little Lady's Crown", '公主迷你王冠'],
+  ['Street Jacket', '街头外套'],
+  ['Street Top', '街头上装'],
+  ["Virtu Aoidos' Attire", '美德叙诗套装'],
+  ["Makai Harbinger's Attire", '魔戒斗师·刃装束·阳'],
+  ["Makai Harrower's Attire", '魔戒斗师·刃装束·阴'],
+  ["Makai Vanbreaker's Attire", '魔戒军师装束·阴'],
+  ["Makai Vanguard's Attire", '魔戒军师装束·阳'],
+  ["Isle Explorer's Attire (Culottes)", '海岛探险者及膝裤组合'],
+  ["Isle Explorer's Attire (Trousers)", '海岛探险者软甲裤组合'],
+  ["Isle Farmhand's Attire (Cutoffs)", '海岛农场磨边短裤组合'],
+  ["Isle Farmhand's Attire (Widebottoms)", '海岛农场宽松裤组合'],
   ["Glossy Winner's Crown", '闪亮胜者王冠'],
   ["Matte Winner's Crown", '哑光胜者王冠'],
   ['Island Leaf Headdress', '海岛树叶头饰'],
