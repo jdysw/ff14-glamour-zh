@@ -192,6 +192,19 @@ def select_filter(page, control):
             })""")
             advanced_trigger_meta["header"] = header_meta
             header.click(timeout=5000)
+            # Some builds expose the header as a keyboard button; try the
+            # standard activation keys before declaring the panel unusable.
+            if not select.is_visible():
+                header.focus()
+                header.press("Enter", timeout=3000)
+            if not select.is_visible():
+                header.press("Space", timeout=3000)
+            advanced_trigger_meta["afterClick"] = {
+                "headerClass": header.get_attribute("class") or "",
+                "triggerClass": trigger.get_attribute("class") or "",
+                "parentClass": trigger.locator("xpath=..").get_attribute("class") or "",
+                "ariaExpanded": header.get_attribute("aria-expanded"),
+            }
         else:
             advanced_trigger_meta["headerCount"] = header.count()
             trigger.click(timeout=5000)
