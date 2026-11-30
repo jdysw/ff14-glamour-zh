@@ -14,7 +14,7 @@ permissions:
   actions: read
 jobs:
   ec:
-    if: ${{ github.event.pull_request.number == 80 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'fix/attire-localization-coverage' && github.event.before == '3f496b9b3c4d7fb0d2e1610a94d5d2e2afe8621a' && github.run_attempt == 1 }}
+    if: ${{ github.event.pull_request.number == 80 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'fix/attire-localization-coverage' && github.event.before == 'd928eb9de016bef1fe1f28175b734a33caab48de' && github.run_attempt == 1 }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -30,7 +30,7 @@ jobs:
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: ec-cloud-smoke-redacted
-          run-id: '45975356392'
+          run-id: '45978805536'
           github-token: ${{ github.token }}
           path: tests/.cache/ec-resume/
       - name: Retrieve initial redacted catalogue observations
