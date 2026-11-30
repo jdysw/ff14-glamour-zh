@@ -32,6 +32,8 @@ const EC_GEARSET_ROLE_SERIES = new Map([
   ["Mountain Linen", ["Striking","Scouting","Aiming","Casting","Healing"]],
   ["Gargantuaskin", ["Striking"]],
   ["Thunderyards", ["Aiming","Scouting","Gathering"]],
+  ["Loboskin", ["Gathering"]],
+  ["Snow Cotton", ["Crafting"]],
 ]);
 const EC_GEARSET_SINGLE_SERIES = new Set([
   "Beastmaster's", "Beast Herder's", "Successor's", 'Yozakura', "Zero's Luminary",
@@ -50,6 +52,8 @@ const EC_GEARSET_SINGLE_SERIES = new Set([
   'Galatea', 'Fuath', 'Hope [F]', 'Hope [M]', "Gaffgarion's", "Ovelia's",
   "Ramza's", 'Star Captain', 'Star Pilot', 'Alternative', 'Maritime',
   'Alpha Wolf', 'Eagleclaw', 'Star Tech Crafting', 'Star Tech Gathering',
+  'Hrothgar Female', "Painter's", 'Snakebite',
+  'Woodland Warden (Breeches)', 'Woodland Warden (Skirt)',
 ]);
 // Only verified EC Hoodie variants; never combine unknown set names or fits.
 const EC_GEARSET_HOODED_BASES = ['Plain Hooded', 'Festival Hooded', 'Succubus Hooded'];
@@ -108,6 +112,14 @@ const EC_GEARSET_NAME_EXTRAS = Object.freeze({
   // Newly observed two-piece gearsets; verified against official Item names.
   "Gargantuaskin": '卡冈图亚革', // Items 42485, 42487
   "Thunderyards": '落雷绢', // Items 42490, 42492, 42495, 42497, 43320, 43322
+  // Additional titles recovered from the historical EC catalogue replay.
+  'Loboskin': '银狼革', // Items 43290, 43291, 43293; Gathering family
+  'Snow Cotton': '雪木棉', // Items 43285, 43287, 43289; Crafting family
+  'Hrothgar Female': '硌狮服装套装【女】', // Item 50480; pieces 41790–41793
+  "Painter's": '画家套装', // Items 43195–43199; coffer 43538
+  'Snakebite': '蛇咬套装', // Items 43189–43193; coffer 43537
+  'Woodland Warden (Breeches)': '林地守护者马裤装备套装', // Item 45539
+  'Woodland Warden (Skirt)': '林地守护者短裙装备套装', // Item 45540
   'Graffiti Neotunic': '涂鸦新式文化衫套装', // Items 52433–52435
   'Festival Neotunic': '欢庆新式文化衫套装',
   "Aunt Tii's Neotunic": '缇姨塔可饼新式文化衫套装',
@@ -144,6 +156,10 @@ const EC_SINGLE_ITEM_GEARSETS = new Map([
   ['Goblin', '哥布林兜帽'], // Item 7545
   ['Pelubill', '佩鲁佩鲁突骑帽'], // Item 44957
   ['Spriggan Cap', '魔石精兜帽'], // Item 7544
+  ["Glossy Winner's", '闪亮胜者王冠'], // Item 41796
+  ["Matte Winner's", '哑光胜者王冠'], // Item 41564
+  ['Island Leaf', '海岛树叶头饰'], // Item 41585
+  ['Minmisle', '海岛迷你礼帽'], // Item 41586
   ['Blooming Eyeglasses', '彩花装饰眼镜'],
   ['Chicken Eyeglasses', '彩蛋小鸡眼镜'],
   ['Painted Eggy Eyeglasses', '装饰彩蛋眼镜'],
@@ -340,6 +356,12 @@ function ecGearsetKnownRows(nameIndex) {
     if (zh) rows.push({ native, zh });
   }
   const seen = new Set(rows.map(row => row.native));
+  for (const [native, zh] of EC_SINGLE_ITEM_GEARSETS) {
+    if (!seen.has(native)) {
+      rows.push({ native, zh });
+      seen.add(native);
+    }
+  }
   for (const row of ecGearsetHoodedVariantRows(nameIndex)) {
     if (!seen.has(row.native)) rows.push(row);
   }

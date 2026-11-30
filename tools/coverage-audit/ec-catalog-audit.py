@@ -390,7 +390,7 @@ def run_batch(context, scripts, dist, cloud, parser, agent, delay, scan, save):
             interactions.append(state)
             page.remove_listener("response", note_refusal)
             write_manifest()
-            print("EC interaction", state["id"], state["status"], flush=True)
+            print("EC interaction", json.dumps(state, ensure_ascii=False, sort_keys=True), flush=True)
         return state["status"] == "verified"
 
     def resume_batch():
