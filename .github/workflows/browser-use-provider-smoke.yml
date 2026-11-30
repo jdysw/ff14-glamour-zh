@@ -7,12 +7,14 @@ on:
       - '.github/workflows/browser-use-provider-smoke.yml'
       - 'tools/coverage-audit/ec-cloud-smoke.py'
       - 'tools/coverage-audit/ec-catalog-audit.py'
+      - 'src/sites/eorzea-collection/catalog.js'
+      - 'tests/unit/test-ec-gearsets.mjs'
 permissions:
   contents: read
   actions: read
 jobs:
   ec:
-    if: ${{ github.event.pull_request.number == 80 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'fix/attire-localization-coverage' && github.event.before == 'a1098560737f49613217368f430570df0d83d03f' && github.run_attempt == 1 }}
+    if: ${{ github.event.pull_request.number == 80 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'fix/attire-localization-coverage' && github.event.before == '95b7c7c8d5fe9b2395520a8899aa60d190960dbf' && github.run_attempt == 1 }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -57,7 +59,7 @@ jobs:
           npm ci
           npm run build
           mkdir -p tests/.cache/ec-cloud-raw
-          node --input-type=module -e "import {SITES} from './tools/coverage-audit/audit.mjs';import {COLLECTOR_JS,AUDIT_READY_JS} from './tools/coverage-audit/coverage-collector.mjs';import {GM_STUB} from './tools/coverage-audit/run-scan.mjs';import {v3CacheEntries} from './tests/helpers/v3-cache.mjs';process.stdout.write(JSON.stringify({mode:'catalog',priorityPages:['https://ffxiv.eorzeacollection.com/gearsets?page=8','https://ffxiv.eorzeacollection.com/gearsets?page=9','https://ffxiv.eorzeacollection.com/gearsets?page=10'],pageInteractions:{'https://ffxiv.eorzeacollection.com/gearsets?page=8':'rarity'},priorityDetails:['https://ffxiv.eorzeacollection.com/gearset/pelubill','https://ffxiv.eorzeacollection.com/gearset/cloche','https://ffxiv.eorzeacollection.com/gearset/goblin','https://ffxiv.eorzeacollection.com/gearset/spriggan-cap','https://ffxiv.eorzeacollection.com/gearset/coronal','https://ffxiv.eorzeacollection.com/gearset/lords','https://ffxiv.eorzeacollection.com/gearset/onion','https://ffxiv.eorzeacollection.com/gearset/cobalt-tungsten-fending'],pages:[...SITES.ec.pages.filter(p=>p.id==='gearsets'||p.id==='glamours'),...['accessories','facewear','fashion-accessories'].map(id=>({id,url:'https://ffxiv.eorzeacollection.com/'+id,type:'list'}))],collector:COLLECTOR_JS,ready:AUDIT_READY_JS,gm:GM_STUB,entries:v3CacheEntries('ec')}))" > tests/.cache/ec-cloud-inputs.json
+          node --input-type=module -e "import {SITES} from './tools/coverage-audit/audit.mjs';import {COLLECTOR_JS,AUDIT_READY_JS} from './tools/coverage-audit/coverage-collector.mjs';import {GM_STUB} from './tools/coverage-audit/run-scan.mjs';import {v3CacheEntries} from './tests/helpers/v3-cache.mjs';process.stdout.write(JSON.stringify({mode:'catalog',priorityPages:['https://ffxiv.eorzeacollection.com/gearsets?page=11','https://ffxiv.eorzeacollection.com/gearsets?page=12'],pageInteractions:{'https://ffxiv.eorzeacollection.com/gearsets?page=11':'rarity'},priorityDetails:['https://ffxiv.eorzeacollection.com/gearset/vanguard-maiming','https://ffxiv.eorzeacollection.com/gearset/vanguard-striking','https://ffxiv.eorzeacollection.com/gearset/vanguard-scouting','https://ffxiv.eorzeacollection.com/gearset/vanguard-aiming','https://ffxiv.eorzeacollection.com/gearset/vanguard-casting','https://ffxiv.eorzeacollection.com/gearset/vanguard-healing','https://ffxiv.eorzeacollection.com/gearset/rroneek-crafting','https://ffxiv.eorzeacollection.com/gearset/gomphotherium-gathering'],pages:[...SITES.ec.pages.filter(p=>p.id==='gearsets'||p.id==='glamours'),...['accessories','facewear','fashion-accessories'].map(id=>({id,url:'https://ffxiv.eorzeacollection.com/'+id,type:'list'}))],collector:COLLECTOR_JS,ready:AUDIT_READY_JS,gm:GM_STUB,entries:v3CacheEntries('ec')}))" > tests/.cache/ec-cloud-inputs.json
           node tests/run.mjs test-coverage-audit test-ec-gearsets unit/test-native-ec.test.mjs
           python3 -m py_compile tools/coverage-audit/ec-cloud-smoke.py tools/coverage-audit/ec-catalog-audit.py
           python3 -m pip install 'playwright==1.55.0'
