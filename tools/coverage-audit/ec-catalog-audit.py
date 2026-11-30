@@ -161,14 +161,19 @@ def select_filter(page, control):
         # .collapse-trigger. Open it as a normal user would; never force a
         # hidden option or rewrite the site's DOM / request parameters.
         trigger = page.locator("form#filter_form .collapse-trigger").filter(
-            has_text=re.compile(r"^\s*(Advanced Filters|高级筛选)\s*$"))
+            has_text=re.compile(r"Advanced\s+Filters|高级筛选", re.I))
         if trigger.count() != 1 or not trigger.is_visible():
             return None, {"control": control, "reason": "advanced filter trigger unavailable"}
+        trigger_text = trigger.inner_text().strip()[:80]
+        trigger_class = trigger.get_attribute("class") or ""
+        trigger_expanded = trigger.get_attribute("aria-expanded")
         trigger.click(timeout=5000)
         try:
-            select.wait_for(state="visible", timeout=5000)
+            select.wait_for(state="visible", timeout=10000)
         except PlaywrightTimeout:
-            return None, {"control": control, "reason": "advanced filter did not open"}
+            return None, {"control": control, "reason": "advanced filter did not open",
+                          "triggerText": trigger_text, "triggerClass": trigger_class,
+                          "triggerExpanded": trigger_expanded}
         advanced_opened = True
     if not select.is_visible():
         return None, {"control": control, "reason": "native select hidden"}
