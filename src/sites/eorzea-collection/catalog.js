@@ -25,9 +25,35 @@ const EC_GEARSET_ROLE_SERIES = new Map([
   ["Prishe's", ['Striking']],
   ['Mayakov', ['Scouting', 'Aiming']],
   ['Orastery', ['Casting', 'Healing']],
+  // Observed EC sorting results. Mixed-material sets use the name of their
+  // principal body equipment, rather than requiring three matching prefixes.
+  ["Cobalt Tungsten", ["Fending","Maiming"]],
+  ["Sarcenet", ["Striking","Scouting","Aiming","Casting","Healing"]],
+  ["Mountain Linen", ["Striking","Scouting","Aiming","Casting","Healing"]],
+  ["Gargantuaskin", ["Striking"]],
+  ["Thunderyards", ["Aiming","Scouting","Gathering"]],
+  ["Loboskin", ["Gathering"]],
+  ["Snow Cotton", ["Crafting"]],
+  ["Lunar Envoy", EC_GEARSET_ROLES],
+  ["Chondrite", ["Maiming"]],
+  ["Ophiotauroskin", ["Aiming", "Casting", "Healing", "Scouting"]],
 ]);
 const EC_GEARSET_SINGLE_SERIES = new Set([
   "Beastmaster's", "Beast Herder's", "Successor's", 'Yozakura', "Zero's Luminary",
+  'Coronal', "Lord's", 'Onion',
+  "Classical Dimachaerius's", "Classical Eques's", "Classical Hoplomachus's",
+  "Classical Medicus's", "Classical Sagittarius's", "Classical Secutor's", "Classical Signifer's",
+  "Isle Explorer's (Culottes)", "Isle Explorer's (Trousers)",
+  "Isle Farmhand's (Cutoffs)", "Isle Farmhand's (Widebottoms)",
+  "Makai Harbinger's", "Makai Harrower's", "Makai Vanbreaker's", "Makai Vanguard's",
+  "Virtu Aoido's",
+  "Avalanche Leader's", "Avalanche Brawler's",
+  "Cosmic Explorer's", 'Comfy Valentione', 'Cozy Valentione', 'Powersuit', 'Legend',
+  "Cosmosuit", "Noct", "Astrum", "Gloam", "Auroral", "Evenstar", "Daystar",
+  "Heavy Wolfram", "Cashmere Healing", "Protector's", "Shikaree's", "Magician's", "Manor War", "Manor Magic",
+  "Wolfram", "Hussar's", "Fistfighter's", "Pilgrim's",
+  "Light", "Fuma", "Ballad", "Crimson", "Royal",
+  "Leisurewear (High-cut Knit Top)", "Leisurewear (High-cut Shirt)",
   'Tule', 'Torna', 'Carwen', 'Tradewinds', "Neo Citizen's",
   'Plain Hooded', 'Festival Hooded', 'Succubus Hooded', 'Oversized Plain Hooded',
   'Graffiti Neotunic', 'Festival Neotunic', "Aunt Tii's Neotunic",
@@ -35,6 +61,11 @@ const EC_GEARSET_SINGLE_SERIES = new Set([
   'Galatea', 'Fuath', 'Hope [F]', 'Hope [M]', "Gaffgarion's", "Ovelia's",
   "Ramza's", 'Star Captain', 'Star Pilot', 'Alternative', 'Maritime',
   'Alpha Wolf', 'Eagleclaw', 'Star Tech Crafting', 'Star Tech Gathering',
+  'Hrothgar Female', "Painter's", 'Snakebite',
+  'Woodland Warden (Breeches)', 'Woodland Warden (Skirt)',
+  'Artful Afflatus', "Brand New Alisaie's", 'Cactuar Pajamas', 'Chocobo Pajamas',
+  'Fat Cat (Halfslops)', 'Fat Cat (Shorts)', 'Natural Afflatus',
+  'Plain Pajamas', 'Prestige Light', 'Prestige Shadow Fuma', 'Wake Doctor',
 ]);
 // Only verified EC Hoodie variants; never combine unknown set names or fits.
 const EC_GEARSET_HOODED_BASES = ['Plain Hooded', 'Festival Hooded', 'Succubus Hooded'];
@@ -45,7 +76,94 @@ const EC_GEARSET_HOODED_FITS = Object.freeze({
 // 这些译名核对自 data/source/ff14-items.tsv（装备前缀或对应的 Attire/Armor 套装物品）。
 // 仅用于 EC Gearsets 标题，不混入单件装备译名与通用 UI 词典。
 const EC_GEARSET_NAME_EXTRAS = Object.freeze({
-  'Graffiti Neotunic': '涂鸦新式上衣套装',
+  // EC live Gearsets catalogue, distinct from the same-named earring pages.
+  "Avalanche Brawler's": '雪崩斗手套装', // Item 52589
+  "Cosmic Explorer's": '宇宙探索者套装', // Both gender variants 52599/52603
+  'Comfy Valentione': '舒心恋人套装', // Item 50715
+  'Cozy Valentione': '温暖恋人套装', // Item 50714
+  'Powersuit': '宇宙动力服套装', // Two pieces 50301/50302
+  'Legend': '神话传令官套装', // Items 50252-50256
+  // EC detail equipment lists cross-checked against official Item names.
+  // These three observed pages have multiple items sharing the same official Chinese stem.
+  'Coronal': '盛花套装', // Items 7534, 7536
+  "Lord's": '领主套装', // Items 6704, 6709, 6715, 6721, 6727
+  'Onion': '洋葱套装', // Items 2956, 3272, 3738, 3513, 3957
+  // Titles without a formal package use descriptive equipment-family names.
+  "Cosmosuit": '宇航服套装', // Item 48744
+  "Noct": '宵光套装', // Item 7294
+  "Astrum": '星光套装', // Item 7304
+  "Gloam": '暮光套装', // Item 7310
+  "Auroral": '曙光套装', // Item 7320
+  "Evenstar": '昏光套装', // Item 7340
+  "Daystar": '晨光套装', // Item 7330
+  "Heavy Wolfram": '钨钢重甲套装', // Item 7481
+  "Cashmere Healing": '羊绒治愈套装', // Item 7505
+  "Protector's": '保护者套装', // Item 7444
+  "Shikaree's": '狩猎者套装', // Item 7462
+  "Magician's": '魔术师套装', // Item 7474
+  "Manor War": '庄园战斗精英套装', // Item 31457
+  "Manor Magic": '庄园魔法导师套装', // Item 31463
+  // Actual EC catalogue titles and matching official equipment stems;
+  // individual detail-page membership remains part of the live audit.
+  "Wolfram": '钨钢套装', // Items 7486, 7487, 7488
+  "Hussar's": '轻骑兵套装', // Items 7450, 7451, 7452
+  "Fistfighter's": '拳法师套装', // Items 7456, 7457, 7458
+  "Pilgrim's": '朝圣者套装', // Items 7468, 7469, 7470
+  "Light": '光之套装', // Items 2955, 3271, 3737
+  "Fuma": '风魔套装', // Items 2952, 3268, 3509
+  "Ballad": '民谣套装', // Items 2953, 3269, 3510
+  "Crimson": '深红套装', // Items 2957, 3273, 3514
+  "Royal": '皇室套装', // Items 2954, 3270, 3511
+  // The official packages include the variant in the complete Item name.
+  "Leisurewear (High-cut Knit Top)": '运动休闲短罩衫套装', // Item 45570
+  "Leisurewear (High-cut Shirt)": '运动休闲破烂罩衫套装', // Item 45569
+  "Cobalt Tungsten": '钴钨', // Official body equipment names: 42167, 42172
+  "Sarcenet": '薄绢', // Official body equipment names: 42177, 42187, 42182, 42197, 42192
+  "Mountain Linen": '高山亚麻', // Official body equipment names: 42023, 42033, 42028, 42043, 42038
+  // Newly observed two-piece gearsets; verified against official Item names.
+  "Gargantuaskin": '卡冈图亚革', // Items 42485, 42487
+  "Thunderyards": '落雷绢', // Items 42490, 42492, 42495, 42497, 43320, 43322
+  // Gearset titles verified against the official Chinese Item names in Ixion.
+  "Chondrite": '球粒陨石', // Item 34706, 34707
+  "Ophiotauroskin": '蛇牛革', // Items 34716, 34719, 34721, 34726, 34729, 34731, 34734
+  "Classical Dimachaerius's": '古典风格双剑斗士套装', // Items 35060–35064
+  "Classical Eques's": '古典风格骑士套装', // Items 35045–35049
+  "Classical Hoplomachus's": '古典风格剑斗士套装', // Items 35040–35044
+  "Classical Medicus's": '古典风格医护兵套装', // Items 35065–35069
+  "Classical Sagittarius's": '古典风格弓斗士套装', // Items 35055–35059
+  "Classical Secutor's": '古典风格拳斗士套装', // Items 35050–35054
+  "Classical Signifer's": '古典风格旗手套装', // Items 35070–35074
+  "Isle Explorer's (Culottes)": '海岛探险者及膝裤组合', // Item 45482
+  "Isle Explorer's (Trousers)": '海岛探险者软甲裤组合', // Item 45481
+  "Isle Farmhand's (Cutoffs)": '海岛农场磨边短裤组合', // Item 45480
+  "Isle Farmhand's (Widebottoms)": '海岛农场宽松裤组合', // Item 45479
+  "Makai Harbinger's": '魔戒斗师·刃装束·阳', // Item 50504
+  "Makai Harrower's": '魔戒斗师·刃装束·阴', // Item 50505
+  "Makai Vanbreaker's": '魔戒军师装束·阴', // Item 50503
+  "Makai Vanguard's": '魔戒军师装束·阳', // Item 50502
+  "Virtu Aoido's": '美德叙诗套装', // EC spelling; official Item 45448 is Virtu Aoidos' Attire
+  // Additional titles recovered from the historical EC catalogue replay.
+  'Loboskin': '银狼革', // Items 43290, 43291, 43293; Gathering family
+  'Snow Cotton': '雪木棉', // Items 43285, 43287, 43289; Crafting family
+  'Hrothgar Female': '硌狮服装套装【女】', // Item 50480; pieces 41790–41793
+  "Painter's": '画家套装', // Items 43195–43199; coffer 43538
+  'Snakebite': '蛇咬套装', // Items 43189–43193; coffer 43537
+  'Woodland Warden (Breeches)': '林地守护者马裤装备套装', // Item 45539
+  'Woodland Warden (Skirt)': '林地守护者短裙装备套装', // Item 45540
+  // Additional titles recovered from the next historical EC replay batch.
+  'Artful Afflatus': '灵感巧匠套装', // Items 39846–39850
+  "Brand New Alisaie's": '新款阿莉塞服装套装', // Item 38688
+  'Cactuar Pajamas': '仙人刺寝室套装', // Item 45519
+  'Chocobo Pajamas': '陆行鸟寝室套装', // Item 45520
+  'Fat Cat (Halfslops)': '猫小胖五分裤套装', // Item 45486
+  'Fat Cat (Shorts)': '猫小胖短裤套装', // Item 45487
+  'Natural Afflatus': '灵感大地套装', // Items 39851–39855
+  'Plain Pajamas': '朴素寝室套装', // Item 45518
+  'Prestige Light': '威望光之套装', // Item 45496
+  'Prestige Shadow Fuma': '威望风魔装束·阴', // Item 45500
+  'Wake Doctor': '守夜医套装', // Item 45484
+  'Lunar Envoy': '月使', // Role variants: Fending through Healing
+  'Graffiti Neotunic': '涂鸦新式文化衫套装', // Items 52433–52435
   'Festival Neotunic': '欢庆新式文化衫套装',
   "Aunt Tii's Neotunic": '缇姨塔可饼新式文化衫套装',
   'Mistwake': '雾迹',
@@ -74,10 +192,23 @@ const EC_GEARSET_NAME_EXTRAS = Object.freeze({
   'Star Tech Crafting': '星际科技巧匠套装',
   'Star Tech Gathering': '星际科技大地套装',
 });
-// EC labels every /gearset page "Set", but these verified pages each
-// link to just one official item (FFXIV item IDs 50285–50290 and 50849).
-// Use the item's official name even when EC drops its fit from the title.
+// EC labels every /gearset page "Set", but some verified pages link to only
+// one official item. Use that item's official name without a fabricated set suffix.
 const EC_SINGLE_ITEM_GEARSETS = new Map([
+  ['Cloche', '花草帽'], // Item 7543
+  ['Goblin', '哥布林兜帽'], // Item 7545
+  ['Pelubill', '佩鲁佩鲁突骑帽'], // Item 44957
+  ['Spriggan Cap', '魔石精兜帽'], // Item 7544
+  ['Golden Tora Kabuto', '金漆猛虎武士盔'], // Item 32804
+  ['Silver Tora Kabuto', '银漆猛虎武士盔'], // Item 32805
+  ["Little Lady's Crown", '公主迷你王冠'], // Item 35857
+  ['Street (Jacket)', '街头外套'], // Item 36831
+  ['Street (Top)', '街头上装'], // Item 36827
+  ["Glossy Winner's", '闪亮胜者王冠'], // Item 41796
+  ["Matte Winner's", '哑光胜者王冠'], // Item 41564
+  ['Island Leaf', '海岛树叶头饰'], // Item 41585
+  ['Minmisle', '海岛迷你礼帽'], // Item 41586
+  ['Leafman Head', '草人头'], // Item 39629
   ['Blooming Eyeglasses', '彩花装饰眼镜'],
   ['Chicken Eyeglasses', '彩蛋小鸡眼镜'],
   ['Painted Eggy Eyeglasses', '装饰彩蛋眼镜'],
@@ -85,7 +216,44 @@ const EC_SINGLE_ITEM_GEARSETS = new Map([
   ['Slim Frame Eggy Eyeglasses', '窄框彩蛋眼镜'],
   ['Spriggan Eyeglasses', '魔石精眼镜'],
   ['Masha Neotunic', '大码马夏文化衫'],
+  ['Narumi Neotunic', '大码鸣海文化衫'], // Item 50850
+  ['Picot Neotunic', '大码皮科特文化衫'], // Item 50851
+  ['Ulala Neotunic', '大码乌拉拉文化衫'], // Item 50848
+  // Related Pieces lists the other fits separately; these are ordinary-fit items.
+  ["Mica Neotunic", '亩鼠米卡文化衫'], // Item 48998
+  ["Cactuar Neotunic", '仙人刺文化衫'], // Item 48997
+  ["Chocobo Neotunic", '陆行鸟文化衫'], // Item 48996
+  ["Moogle Neotunic", '莫古力文化衫'], // Item 48995
+  ["Plain Neotunic", '纯色文化衫'], // Item 48994
+  ["Sharlayan Prodigy's", '萨雷安神童装'], // Item 31418
+  ['Red Champa Corsage', '红色大季花花环'], // Item 47212
+  ['Blue Champa Corsage', '蓝色大季花花环'], // Item 47213
+  ['Yellow Champa Corsage', '黄色大季花花环'], // Item 47214
+  ['Green Champa Corsage', '绿色大季花花环'], // Item 47215
+  ['Orange Champa Corsage', '橙色大季花花环'], // Item 47216
+  ['Purple Champa Corsage', '紫色大季花花环'], // Item 47217
+  ['White Champa Corsage', '白色大季花花环'], // Item 47218
+  ['Black Champa Corsage', '黑色大季花花环'], // Item 47219
+  ['Rainbow Champa Corsage', '混色大季花花环'], // Item 47222
 ]);
+// Observed EC flower titles correspond to one actual Item, not an outfit.
+// Do not generate names from flower/color fragments or create speculative EC
+// search entries. Use the full native Item name; preserve official variants
+// such as Tulip Corsage (腕带) and Rainbow (混色).
+const EC_CORSAGE_COLOR_ZH = Object.freeze({
+  Red: '红色', Blue: '蓝色', Yellow: '黄色', Green: '绿色', Orange: '橙色',
+  Purple: '紫色', White: '白色', Black: '黑色', Rainbow: '混色',
+});
+function ecGearsetSingleItemZh(native) {
+  const known = EC_SINGLE_ITEM_GEARSETS.get(native);
+  if (known) return known;
+  const color = /^(Red|Blue|Yellow|Green|Orange|Purple|White|Black|Rainbow) .{1,70} Corsage$/u.exec(native)?.[1];
+  if (!color) return null;
+  const zh = dataGetIndex('nameMap')?.[native];
+  return typeof zh === 'string' && zh.startsWith(EC_CORSAGE_COLOR_ZH[color])
+    && /(?:头花|花环|腕带)$/u.test(zh) ? zh : null;
+}
+
 // 分类后缀仅用于解析卡片同节点文本；不允许把来源名误识别为套装名。
 const EC_GEARSET_SOURCES = [
   'Battle Content Gear', 'Other Content Gear', 'Grand Company Gear',
@@ -228,15 +396,30 @@ function ecGearsetKnownRows(nameIndex) {
     const zhSeries = ecGearsetSeriesZh(series);
     if (!zhSeries) continue;
     for (const role of roles) {
-      const zhRole = DICT_EC[role];
+      const zhRole = ecGearsetRoleZh(role);
       if (zhRole) rows.push({ native: series + ' ' + role, zh: zhSeries + zhRole + '套装' });
     }
   }
   for (const native of EC_GEARSET_SINGLE_SERIES) {
-    const zh = ecGearsetSeriesZh(native);
+    const fallback = DICT_EC['gearset:' + native];
+    const zh = fallback ? (ecGearsetOfficialPackageZh(native, nameIndex) || fallback) : ecGearsetSeriesZh(native);
     if (zh) rows.push({ native, zh });
   }
   const seen = new Set(rows.map(row => row.native));
+  // Only the newly audited catalogue singletons need explicit search rows.
+  // Indexing every single-item title here introduces ambiguous prefixes such as
+  // "Oversized" and regresses the existing shared-fit search behavior.
+  for (const native of [
+    "Glossy Winner's", "Matte Winner's", "Island Leaf", "Minmisle", "Leafman Head",
+    'Golden Tora Kabuto', 'Silver Tora Kabuto', "Little Lady's Crown",
+    'Street (Jacket)', 'Street (Top)',
+  ]) {
+    const zh = EC_SINGLE_ITEM_GEARSETS.get(native);
+    if (zh && !seen.has(native)) {
+      rows.push({ native, zh });
+      seen.add(native);
+    }
+  }
   for (const row of ecGearsetHoodedVariantRows(nameIndex)) {
     if (!seen.has(row.native)) rows.push(row);
   }
@@ -251,8 +434,12 @@ function ecGearsetAppendInferredRows(rows, nameIndex) {
   const knownZh = new Set(rows.map(row => row.zh));
   const derived = [
     ...inferECGearsetsFromItems(nameIndex).filter(row => !knownZh.has(row.zh)),
-    ...ecGearsetOfficialVariantRows(nameIndex),
-    ...ecGearsetOfficialOutfitRows(nameIndex),
+    // An explicit EC title is the canonical search target when the official
+    // Item table also exposes the same outfit under a package-name spelling.
+    // Avoid duplicate candidates such as "Woodland Warden (Breeches)" and
+    // "Woodland Warden's (Breeches)" for the same Chinese outfit.
+    ...ecGearsetOfficialVariantRows(nameIndex).filter(row => !knownZh.has(row.zh)),
+    ...ecGearsetOfficialOutfitRows(nameIndex).filter(row => !knownZh.has(row.zh)),
   ];
   for (const row of derived) {
     if (seen.has(row.native)) continue;
@@ -312,7 +499,7 @@ function ecGearsetOfficialPackageZh(native, nameIndex) {
 // A visible EC title is evidence that the set exists; official package
 // lookups can translate it without adding speculative search suggestions.
 function ecGearsetObservedTitleZh(native) {
-  const singleItem = EC_SINGLE_ITEM_GEARSETS.get(native);
+  const singleItem = ecGearsetSingleItemZh(native);
   if (singleItem) return singleItem;
   const exact = DICT_EC[native];
   if (exact && /[\u3400-\u9fff]/u.test(exact)) return exact;
@@ -561,7 +748,7 @@ function suggestECGearsetsByZh(query) {
 function ecGearsetApplyTitleSuffix(node, raw, title, zh, suffix, hasInlineSuffix, suffixNodes) {
   const splitSuffix = zh.endsWith(suffix) && !hasInlineSuffix;
   const bareTitle = title.endsWith(' Set') ? title.slice(0, -4) : title;
-  const singleItem = suffix === '套装' && EC_SINGLE_ITEM_GEARSETS.has(bareTitle);
+  const singleItem = suffix === '套装' && !!ecGearsetSingleItemZh(bareTitle);
   const next = raw.replace(title, splitSuffix ? zh.slice(0, -suffix.length) : zh);
   node.nodeValue = splitSuffix || singleItem ? next.trimEnd() : next;
   // Split H1 labels must contribute the suffix exactly once, including when

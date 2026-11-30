@@ -103,11 +103,165 @@ assert.equal(tr('Vana\u0027dielian Casting'), '瓦纳·迪尔咏咒套装');
 assert.equal(tr('Praemagitek Healing'), '前魔导治愈套装');
 assert.equal(tr('Beastmaster\u0027s'), '兽主套装');
 assert.equal(tr('Yozakura'), '夜樱装束');
-assert.equal(tr('Graffiti Neotunic'), '涂鸦新式上衣套装');
+assert.equal(tr('Graffiti Neotunic'), '涂鸦新式文化衫套装');
+assert.equal(tr("Avalanche Leader's"), '雪崩领导套装');
+assert.equal(api.resolveECGearsetSearch('雪崩领导套装'), "Avalanche Leader's");
+assert.ok(api.suggestECGearsetsByZh('雪崩领导套装').some(row => row.native === "Avalanche Leader's" && row.zh === '雪崩领导套装'));
+assert.equal(tr("Avalanche Brawler's"), '雪崩斗手套装');
+assert.equal(api.ecAccessoryDisplayName("Avalanche Leader's"), '雪崩领导者饰品');
 // An EC Gearset with one item must not gain the same suffix as a real pack.
 assert.equal(tr('Blooming Eyeglasses Set'), '彩花装饰眼镜');
+for (const [native, zh] of [
+  ['Cloche', '花草帽'],
+  ['Goblin', '哥布林兜帽'],
+  ['Pelubill', '佩鲁佩鲁突骑帽'],
+  ['Spriggan Cap', '魔石精兜帽'],
+  ["Glossy Winner's", '闪亮胜者王冠'],
+  ["Matte Winner's", '哑光胜者王冠'],
+  ['Island Leaf', '海岛树叶头饰'],
+  ['Minmisle', '海岛迷你礼帽'],
+  ['Leafman Head', '草人头'],
+]) {
+  assert.equal(tr(native), zh, native + ' 使用官方单件物品名称');
+  assert.equal(tr(native + ' Set'), zh, native + ' 不添加虚构的套装后缀');
+}
+for (const [native, zh] of [
+  ["Glossy Winner's", '闪亮胜者王冠'],
+  ["Matte Winner's", '哑光胜者王冠'],
+  ['Island Leaf', '海岛树叶头饰'],
+  ['Minmisle', '海岛迷你礼帽'],
+  ['Leafman Head', '草人头'],
+]) {
+  assert.ok(api.suggestECGearsetsByZh(zh).some(row => row.native === native),
+    native + ' 单件装备也应可通过中文检索');
+}
+for (const [native, zh] of [
+  ['Coronal', '盛花套装'],
+  ["Lord's", '领主套装'],
+  ['Onion', '洋葱套装'],
+]) {
+  assert.equal(tr(native), zh, native + ' 依据多件装备的官方名称前缀翻译');
+  assert.equal(tr(native + ' Set'), zh, native + ' 不重复添加套装后缀');
+  assert.ok(api.suggestECGearsetsByZh(zh).some(row => row.native === native),
+    native + ' 应可通过中文套装名检索');
+}
 assert.equal(tr('Chicken Eyeglasses Seasonal Event Gear'), '彩蛋小鸡眼镜 季节活动装备');
 assert.equal(tr('Masha Neotunic'), '大码马夏文化衫');
+for (const [title, zh] of [["Cosmic Explorer's","宇宙探索者套装"],["Comfy Valentione","舒心恋人套装"],["Cozy Valentione","温暖恋人套装"],["Powersuit","宇宙动力服套装"],["Narumi Neotunic","大码鸣海文化衫"],["Picot Neotunic","大码皮科特文化衫"],["Ulala Neotunic","大码乌拉拉文化衫"]]) {
+  assert.equal(tr(title), zh);
+  assert.equal(tr(title + ' Set'), zh);
+  assert.equal(tr(title + ' Seasonal Event Gear'), zh + ' 季节活动装备');
+}
+assert.equal(tr('Legend'), '神话传令官套装');
+// Seen in actual unfiltered /gearsets or filtered catalogue results.
+for (const [native, zh] of [["Wolfram","钨钢套装"],["Hussar's","轻骑兵套装"],["Fistfighter's","拳法师套装"],["Pilgrim's","朝圣者套装"],["Light","光之套装"],["Fuma","风魔套装"],["Ballad","民谣套装"],["Crimson","深红套装"],["Royal","皇室套装"],["Leisurewear (High-cut Knit Top)","运动休闲短罩衫套装"],["Leisurewear (High-cut Shirt)","运动休闲破烂罩衫套装"],["Cobalt Tungsten Fending","钴钨御敌套装"],["Cobalt Tungsten Maiming","钴钨制敌套装"],["Sarcenet Striking","薄绢强袭套装"],["Sarcenet Scouting","薄绢游击套装"],["Sarcenet Aiming","薄绢精准套装"],["Sarcenet Casting","薄绢咏咒套装"],["Sarcenet Healing","薄绢治愈套装"],["Mountain Linen Striking","高山亚麻强袭套装"],["Mountain Linen Scouting","高山亚麻游击套装"],["Mountain Linen Aiming","高山亚麻精准套装"],["Mountain Linen Casting","高山亚麻咏咒套装"],["Mountain Linen Healing","高山亚麻治愈套装"]]) {
+  assert.equal(tr(native), zh);
+  assert.equal(tr(native + ' Set'), zh);
+}
+assert.equal(tr('Cobalt Tungsten Casting'), null, 'do not manufacture unobserved mixed-material role variants');
+for (const [native, zh] of [
+  ['Gargantuaskin Striking', '卡冈图亚革强袭套装'],
+  ['Thunderyards Aiming', '落雷绢精准套装'],
+  ['Thunderyards Scouting', '落雷绢游击套装'],
+  ['Thunderyards Gathering', '落雷绢大地套装'],
+]) {
+  assert.equal(tr(native), zh, native + ' 使用官方装备名称前缀');
+  assert.equal(tr(native + ' Set'), zh, native + ' 不重复添加套装后缀');
+}
+assert.equal(tr('Gargantuaskin Fending'), null, '不虚构未观察的卡冈图亚革职能');
+assert.equal(tr('Thunderyards Fending'), null, '不虚构未观察的落雷绢职能');
+for (const [native, zh] of [
+  ['Chondrite Maiming', '球粒陨石制敌套装'],
+  ['Ophiotauroskin Aiming', '蛇牛革精准套装'],
+  ['Ophiotauroskin Casting', '蛇牛革咏咒套装'],
+  ['Ophiotauroskin Healing', '蛇牛革治愈套装'],
+  ['Ophiotauroskin Scouting', '蛇牛革游击套装'],
+]) {
+  assert.equal(tr(native), zh, native + ' 按官方装备前缀和职能翻译');
+  assert.equal(tr(native + ' Set'), zh, native + ' 不重复添加套装后缀');
+  assert.ok(api.suggestECGearsetsByZh(zh).some(row => row.native === native),
+    native + ' 应可通过中文套装名检索');
+}
+for (const [native, zh] of [
+  ["Classical Dimachaerius's", '古典风格双剑斗士套装'],
+  ["Classical Eques's", '古典风格骑士套装'],
+  ["Classical Hoplomachus's", '古典风格剑斗士套装'],
+  ["Classical Medicus's", '古典风格医护兵套装'],
+  ["Classical Sagittarius's", '古典风格弓斗士套装'],
+  ["Classical Secutor's", '古典风格拳斗士套装'],
+  ["Classical Signifer's", '古典风格旗手套装'],
+  ["Isle Explorer's (Culottes)", '海岛探险者及膝裤组合'],
+  ["Isle Explorer's (Trousers)", '海岛探险者软甲裤组合'],
+  ["Isle Farmhand's (Cutoffs)", '海岛农场磨边短裤组合'],
+  ["Isle Farmhand's (Widebottoms)", '海岛农场宽松裤组合'],
+  ["Makai Harbinger's", '魔戒斗师·刃装束·阳'],
+  ["Makai Harrower's", '魔戒斗师·刃装束·阴'],
+  ["Makai Vanbreaker's", '魔戒军师装束·阴'],
+  ["Makai Vanguard's", '魔戒军师装束·阳'],
+  ["Virtu Aoido's", '美德叙诗套装'],
+]) {
+  assert.equal(tr(native), zh, native + ' 使用官方 Item 名称');
+  assert.equal(tr(native + ' Set'), zh, native + ' 不重复添加套装后缀');
+  assert.ok(api.suggestECGearsetsByZh(zh).some(row => row.native === native),
+    native + ' 应可通过中文套装名检索');
+}
+for (const [native, zh] of [
+  ['Golden Tora Kabuto', '金漆猛虎武士盔'],
+  ['Silver Tora Kabuto', '银漆猛虎武士盔'],
+  ["Little Lady's Crown", '公主迷你王冠'],
+  ['Street (Jacket)', '街头外套'],
+  ['Street (Top)', '街头上装'],
+]) {
+  assert.equal(tr(native), zh, native + ' 使用官方单件物品名称');
+  assert.equal(tr(native + ' Set'), zh, native + ' 不添加虚构的套装后缀');
+  assert.ok(api.suggestECGearsetsByZh(zh).some(row => row.native === native),
+    native + ' 应可通过中文单件名称检索');
+}
+for (const [role, zhRole] of Object.entries({
+  Fending: '御敌', Maiming: '制敌', Striking: '强袭', Scouting: '游击',
+  Aiming: '精准', Casting: '咏咒', Healing: '治愈',
+})) {
+  const native = 'Lunar Envoy ' + role;
+  const zh = '月使' + zhRole + '套装';
+  assert.equal(tr(native), zh, native + ' 按官方物品前缀与职能翻译');
+  assert.equal(tr(native + ' Set'), zh, native + ' 不重复添加套装后缀');
+  assert.ok(api.suggestECGearsetsByZh(zh).some(row => row.native === native),
+    native + ' 应可通过中文套装名检索');
+}
+for (const [native, zh] of [
+  ['Hrothgar Female', '硌狮服装套装【女】'],
+  ['Loboskin Gathering', '银狼革大地套装'],
+  ['Snow Cotton Crafting', '雪木棉巧匠套装'],
+  ["Painter's", '画家套装'],
+  ['Snakebite', '蛇咬套装'],
+  ['Woodland Warden (Breeches)', '林地守护者马裤装备套装'],
+  ['Woodland Warden (Skirt)', '林地守护者短裙装备套装'],
+  ['Artful Afflatus', '灵感巧匠套装'],
+  ["Brand New Alisaie's", '新款阿莉塞服装套装'],
+  ['Cactuar Pajamas', '仙人刺寝室套装'],
+  ['Chocobo Pajamas', '陆行鸟寝室套装'],
+  ['Fat Cat (Halfslops)', '猫小胖五分裤套装'],
+  ['Fat Cat (Shorts)', '猫小胖短裤套装'],
+  ['Natural Afflatus', '灵感大地套装'],
+  ['Plain Pajamas', '朴素寝室套装'],
+  ['Prestige Light', '威望光之套装'],
+  ['Prestige Shadow Fuma', '威望风魔装束·阴'],
+  ['Wake Doctor', '守夜医套装'],
+]) {
+  assert.equal(tr(native), zh, native + ' 应使用已核实的官方装备名称');
+  assert.equal(tr(native + ' Set'), zh, native + ' 不重复添加套装后缀');
+  assert.ok(api.suggestECGearsetsByZh(zh).some(row => row.native === native),
+    native + ' 应可通过中文套装名检索');
+}
+for (const [native, zh] of [["Cosmosuit","宇航服套装"],["Noct","宵光套装"],["Astrum","星光套装"],["Gloam","暮光套装"],["Auroral","曙光套装"],["Evenstar","昏光套装"],["Daystar","晨光套装"],["Heavy Wolfram","钨钢重甲套装"],["Cashmere Healing","羊绒治愈套装"],["Protector's","保护者套装"],["Shikaree's","狩猎者套装"],["Magician's","魔术师套装"],["Manor War","庄园战斗精英套装"],["Manor Magic","庄园魔法导师套装"],["Mica Neotunic","亩鼠米卡文化衫"],["Cactuar Neotunic","仙人刺文化衫"],["Chocobo Neotunic","陆行鸟文化衫"],["Moogle Neotunic","莫古力文化衫"],["Plain Neotunic","纯色文化衫"],["Sharlayan Prodigy's","萨雷安神童装"]]) {
+  assert.equal(tr(native), zh);
+  assert.equal(tr(native + ' Set'), zh);
+}
+for (const [title, zh] of [["Red Champa Corsage","红色大季花花环"],["Blue Champa Corsage","蓝色大季花花环"],["Yellow Champa Corsage","黄色大季花花环"],["Green Champa Corsage","绿色大季花花环"],["Orange Champa Corsage","橙色大季花花环"],["Purple Champa Corsage","紫色大季花花环"],["White Champa Corsage","白色大季花花环"],["Black Champa Corsage","黑色大季花花环"],["Rainbow Champa Corsage","混色大季花花环"]]) {
+  assert.equal(tr(title), zh);
+  assert.equal(tr(title + ' Set'), zh);
+  assert.equal(tr(title + ' Crafted Glamour'), zh + ' 制作幻化');
+}
 assert.equal(tr("Aunt Tii's Neotunic Set"), '缇姨塔可饼新式文化衫套装');
 assert.equal(tr('Unverified Eyeglasses'), null);
 assert.equal(tr('Plain Hooded'), '素色卫衣套装');
@@ -155,13 +309,93 @@ assert.equal(tr('Fuath Battle Content Gear'), '水妖装束 战斗内容装备')
 assert.equal(tr('Hope [F]'), '希望套装【女】');
 assert.equal(tr('Hope [M]'), '希望套装【男】');
 assert.equal(tr('Eagleclaw'), '雕爪套装');
-assert.equal(tr('Legend Crafted Glamour'), null, '无国服核验译名的套装不猜译');
+assert.equal(tr('Legend Crafted Glamour'), '神话传令官套装 制作幻化', '实测且官译核实的系列应翻译');
+assert.equal(tr('Unverified Placeholder Series Crafted Glamour'), null, '无国服核验译名的套装不猜译');
 assert.equal(tr("Prishe's Healing"), null, '未收录的职业变体不能虚构套装');
 
 // 独立从国服物品表核对新增的系列译名，不用维护代码中的映射反向生成预期。
 // Runtime V3 `build/data/make-runtime-data.py` preserves the FIRST valid English
 // entry, not Map(last-write-wins). Mirror production precisely: duplicate
 // names in the canonical TSV can have different Chinese aliases later on.
+const officialById = new Map(fs.readFileSync(path.join(root, 'data/source/ff14-items.tsv'), 'utf8').split('\n').map(line => {
+  const fields = line.split('\t');
+  return [fields[0], fields[1]];
+}));
+for (const [id, zh] of [
+  ["47212","红色大季花花环"],["47213","蓝色大季花花环"],["47214","黄色大季花花环"],
+  ["47215","绿色大季花花环"],["47216","橙色大季花花环"],["47217","紫色大季花花环"],
+  ["47218","白色大季花花环"],["47219","黑色大季花花环"],["47222","混色大季花花环"],
+  ["50252","神话传令官战冠"],["50253","神话传令官长衣"],["50254","神话传令官护腕"],
+  ["50255","神话传令官腰布裙"],["50256","神话传令官战靴"],
+  ["7543","花草帽"],["7544","魔石精兜帽"],["7545","哥布林兜帽"],["44957","佩鲁佩鲁突骑帽"],
+  ["7534","盛花草帽"],["7536","盛花腕带"],
+  ["6704","领主头盔"],["6709","领主胸甲"],["6715","领主软甲裤"],
+  ["6721","领主手铠"],["6727","领主铠靴"],
+  ["2956","洋葱面具"],["3272","洋葱之铠"],["3738","洋葱手铠"],
+  ["3513","洋葱垮裤"],["3957","洋葱长靴"],
+  ["42485","卡冈图亚革强袭短衣"],["42487","卡冈图亚革强袭软甲裤"],
+  ["42490","落雷绢精准罩衣"],["42492","落雷绢精准软甲裤"],
+  ["42495","落雷绢游击罩衣"],["42497","落雷绢游击软甲裤"],
+  ["43320","落雷绢大地坎肩"],["43322","落雷绢大地宽松七分裤"],
+  ["41796","闪亮胜者王冠"],["41564","哑光胜者王冠"],
+  ["41585","海岛树叶头饰"],["41586","海岛迷你礼帽"],
+  ["41790","硌狮坎肩"],["41791","硌狮臂甲"],["41792","硌狮紧身裤"],["41793","硌狮战靴"],
+  ["50480","硌狮服装套装【女】"],
+  ["43285","雪木棉外套"],["43286","银狼革半指护手"],["43287","雪木棉软甲裤"],
+  ["43288","银狼革皮靴"],["43289","雪木棉头巾"],["43290","银狼革外套"],
+  ["43291","银狼革手套"],["43292","雪木棉马裤"],["43293","银狼革长靴"],
+  ["43189","蛇咬头带"],["43190","蛇咬背心"],["43191","蛇咬半指手套"],
+  ["43192","蛇咬束膝裤"],["43193","蛇咬长靴"],
+  ["43195","画家贝雷帽"],["43196","画家罩衣"],["43197","画家半指手套"],
+  ["43198","画家工作裤"],["43199","画家木底鞋"],
+  ["43537","旧化的蛇咬装备箱（品级515）"],["43538","旧化的画家装备箱（品级515）"],
+  ["41567","林地守护者上装"],["41568","林地守护者指套"],["41569","林地守护者马裤"],
+  ["41570","林地守护者长靴"],["41571","林地守护者短裙"],
+  ["45539","林地守护者马裤装备套装"],["45540","林地守护者短裙装备套装"],
+  ["38688","新款阿莉塞服装套装"],["39629","草人头"],
+  ["39846","灵感巧匠工作帽"],["39847","灵感巧匠工作衫"],["39848","灵感巧匠半指手套"],
+  ["39849","灵感巧匠骑兵裤"],["39850","灵感巧匠工作靴"],
+  ["39851","灵感大地狩猎帽"],["39852","灵感大地外套"],["39853","灵感大地半指手套"],
+  ["39854","灵感大地及膝裤"],["39855","灵感大地矮靴"],
+  ["37951","月使御敌护面"],["37956","月使制敌包头巾"],["37961","月使强袭护面"],
+  ["37966","月使精准护面"],["37971","月使游击包头巾"],["37976","月使治愈发夹"],["37981","月使咏咒发夹"],
+  ["44275","月使御敌装备箱（品级630）"],["44276","月使制敌装备箱（品级630）"],
+  ["44277","月使强袭装备箱（品级630）"],["44278","月使精准装备箱（品级630）"],
+  ["44279","月使游击装备箱（品级630）"],["44280","月使治愈装备箱（品级630）"],["44281","月使咏咒装备箱（品级630）"],
+  ["45484","守夜医套装"],["45486","猫小胖五分裤套装"],["45487","猫小胖短裤套装"],
+  ["45496","威望光之套装"],["45500","威望风魔装束·阴"],
+  ["45518","朴素寝室套装"],["45519","仙人刺寝室套装"],["45520","陆行鸟寝室套装"],
+  ["39260","威望光之王冠"],["39261","威望光之铠甲"],["39262","威望光之手铠"],
+  ["39263","威望光之裤甲"],["39264","威望光之铠靴"],
+  ["39280","威望风魔眼带·阴"],["39281","威望风魔之衣·阴"],["39282","威望风魔手甲·阴"],
+  ["39283","威望风魔之袴·阴"],["39284","威望风魔缠足·阴"],
+  ["32804","金漆猛虎武士盔"],["32805","银漆猛虎武士盔"],["35857","公主迷你王冠"],
+  ["36827","街头上装"],["36831","街头外套"],
+  ["34706","球粒陨石制敌上装"],["34707","球粒陨石制敌手套"],
+  ["34716","蛇牛革精准上装"],["34719","蛇牛革精准长靴"],
+  ["34721","蛇牛革游击上装"],["34726","蛇牛革治愈上装"],["34729","蛇牛革治愈长靴"],
+  ["34731","蛇牛革咏咒上装"],["34734","蛇牛革咏咒皮靴"],
+  ["35040","古典风格剑斗士头甲"],["35041","古典风格剑斗士兜甲"],["35042","古典风格剑斗士袖甲"],["35043","古典风格剑斗士三角裤"],["35044","古典风格剑斗士胫甲"],
+  ["35045","古典风格骑士头甲"],["35046","古典风格骑士长衣"],["35047","古典风格骑士袖甲"],["35048","古典风格骑士三角裤"],["35049","古典风格骑士战靴"],
+  ["35050","古典风格拳斗士面具"],["35051","古典风格拳斗士兜甲"],["35052","古典风格拳斗士袖甲"],["35053","古典风格拳斗士三角裤"],["35054","古典风格拳斗士战靴"],
+  ["35055","古典风格弓斗士头甲"],["35056","古典风格弓斗士长衣"],["35057","古典风格弓斗士腕环"],["35058","古典风格弓斗士三角裤"],["35059","古典风格弓斗士战靴"],
+  ["35060","古典风格双剑斗士面具"],["35061","古典风格双剑斗士兜甲"],["35062","古典风格双剑斗士袖甲"],["35063","古典风格双剑斗士三角裤"],["35064","古典风格双剑斗士战靴"],
+  ["35065","古典风格医护兵月桂冠"],["35066","古典风格医护兵长衣"],["35067","古典风格医护兵腕环"],["35068","古典风格医护兵三角裤"],["35069","古典风格医护兵战靴"],
+  ["35070","古典风格旗手角冠"],["35071","古典风格旗手长衣"],["35072","古典风格旗手半指护手"],["35073","古典风格旗手裙裤"],["35074","古典风格旗手战靴"],
+  ["45448","美德叙诗套装"],
+  ["45479","海岛农场宽松裤组合"],["45480","海岛农场磨边短裤组合"],
+  ["45481","海岛探险者软甲裤组合"],["45482","海岛探险者及膝裤组合"],
+  ["50502","魔戒军师装束·阳"],["50503","魔戒军师装束·阴"],
+  ["50504","魔戒斗师·刃装束·阳"],["50505","魔戒斗师·刃装束·阴"]
+]) {
+  assert.equal(officialById.get(id), zh, '国服物品表 ID ' + id);
+}
+for (const [id, expected] of [["48744","宇航服套装"],["7294","宵光头冠"],["7304","星光盔帽"],["7310","暮光兜帽"],["7320","曙光兜帽"],["7340","昏光魔术帽"],["7330","晨光头冠"],["7481","钨钢重胸甲"],["7505","羊绒治愈长袍"],["7444","保护者开面盔"],["7462","狩猎者面具"],["7474","魔术师法帽"],["31457","庄园衬衫"],["31463","庄园短袍"],["48998","亩鼠米卡文化衫"],["48997","仙人刺文化衫"],["48996","陆行鸟文化衫"],["48995","莫古力文化衫"],["48994","纯色文化衫"],["31418","萨雷安神童装"]]) {
+  assert.equal(officialById.get(id), expected, '国服 Item 名称证据 ' + id);
+}
+for (const [id, zh] of [["7486","钨钢面罩"],["7487","钨钢胸甲"],["7488","钨钢手铠"],["7450","轻骑兵护目镜"],["7451","轻骑兵外套"],["7452","轻骑兵手套"],["7456","拳法师护目镜"],["7457","拳法师外套"],["7458","拳法师手套"],["7468","朝圣者眼罩"],["7469","朝圣者长袍"],["7470","朝圣者手套"],["2955","光之王冠"],["3271","光之铠甲"],["3737","光之手铠"],["2952","风魔眼带"],["3268","风魔之衣"],["3509","风魔之袴"],["2953","民谣王冠"],["3269","民谣护甲"],["3510","民谣垮裤"],["2957","深红帽子"],["3273","深红背心"],["3514","深红马裤"],["2954","皇室王冠"],["3270","皇室背心"],["3511","皇室马裤"],["45570","运动休闲短罩衫套装"],["45569","运动休闲破烂罩衫套装"],["42167","钴钨御敌坎肩"],["42172","钴钨制敌坎肩"],["42177","薄绢强袭斗服"],["42187","薄绢游击斗服"],["42182","薄绢精准斗服"],["42197","薄绢咏咒斗服"],["42192","薄绢治愈斗服"],["42023","高山亚麻强袭上装"],["42033","高山亚麻游击上装"],["42028","高山亚麻精准斗篷"],["42043","高山亚麻咏咒斗篷"],["42038","高山亚麻治愈斗篷"]]) {
+  assert.equal(officialById.get(id), zh, 'EC catalogue official Item evidence ' + id);
+}
 const officialRows = new Map();
 for (const line of fs.readFileSync(path.join(root, 'data/source/ff14-items.tsv'), 'utf8').split('\n')) {
   const row = line.split('\t');
@@ -182,9 +416,120 @@ for (const [en, zh] of [
   ['Galatea Attire', '伽拉忒亚装备套装'],
   ['Hope Attire [F]', '希望套装【女】'],
   ['Alpha Wolf Attire', '头狼套装'],
+  ["Comfy Valentione's Attire", '舒心恋人套装'],
+  ["Cozy Valentione's Attire", '温暖恋人套装'],
+  ['Oversized Narumi Neotunic', '大码鸣海文化衫'],
+  ['Oversized Picot Neotunic', '大码皮科特文化衫'],
+  ['Oversized Ulala Neotunic', '大码乌拉拉文化衫'],
+  ['Gargantuaskin Jacket of Striking', '卡冈图亚革强袭短衣'],
+  ['Gargantuaskin Trousers of Striking', '卡冈图亚革强袭软甲裤'],
+  ['Thunderyards Silk Tabard of Aiming', '落雷绢精准罩衣'],
+  ['Thunderyards Silk Trousers of Aiming', '落雷绢精准软甲裤'],
+  ['Thunderyards Silk Tabard of Scouting', '落雷绢游击罩衣'],
+  ['Thunderyards Silk Trousers of Scouting', '落雷绢游击软甲裤'],
+  ['Thunderyards Silk Vest of Gathering', '落雷绢大地坎肩'],
+  ['Thunderyards Silk Culottes of Gathering', '落雷绢大地宽松七分裤'],
+  ['Chondrite Top of Maiming', '球粒陨石制敌上装'],
+  ['Chondrite Gloves of Maiming', '球粒陨石制敌手套'],
+  ['Ophiotauroskin Top of Aiming', '蛇牛革精准上装'],
+  ['Ophiotauroskin Boots of Aiming', '蛇牛革精准长靴'],
+  ['Ophiotauroskin Top of Scouting', '蛇牛革游击上装'],
+  ['Ophiotauroskin Top of Healing', '蛇牛革治愈上装'],
+  ['Ophiotauroskin Boots of Healing', '蛇牛革治愈长靴'],
+  ['Ophiotauroskin Top of Casting', '蛇牛革咏咒上装'],
+  ['Ophiotauroskin Boots of Casting', '蛇牛革咏咒皮靴'],
+  ['Golden Tora Kabuto', '金漆猛虎武士盔'],
+  ['Silver Tora Kabuto', '银漆猛虎武士盔'],
+  ["Little Lady's Crown", '公主迷你王冠'],
+  ['Street Jacket', '街头外套'],
+  ['Street Top', '街头上装'],
+  ["Virtu Aoidos' Attire", '美德叙诗套装'],
+  ["Makai Harbinger's Attire", '魔戒斗师·刃装束·阳'],
+  ["Makai Harrower's Attire", '魔戒斗师·刃装束·阴'],
+  ["Makai Vanbreaker's Attire", '魔戒军师装束·阴'],
+  ["Makai Vanguard's Attire", '魔戒军师装束·阳'],
+  ["Isle Explorer's Attire (Culottes)", '海岛探险者及膝裤组合'],
+  ["Isle Explorer's Attire (Trousers)", '海岛探险者软甲裤组合'],
+  ["Isle Farmhand's Attire (Cutoffs)", '海岛农场磨边短裤组合'],
+  ["Isle Farmhand's Attire (Widebottoms)", '海岛农场宽松裤组合'],
+  ["Glossy Winner's Crown", '闪亮胜者王冠'],
+  ["Matte Winner's Crown", '哑光胜者王冠'],
+  ['Island Leaf Headdress', '海岛树叶头饰'],
+  ['Minmisle Top Hat', '海岛迷你礼帽'],
+  ['Hrothgar Vest', '硌狮坎肩'],
+  ['Hrothgar Vambraces', '硌狮臂甲'],
+  ['Hrothgar Tights', '硌狮紧身裤'],
+  ['Hrothgar Caligae', '硌狮战靴'],
+  ['Snow Cotton Bandana', '雪木棉头巾'],
+  ['Snow Cotton Jacket', '雪木棉外套'],
+  ['Loboskin Fingerless Gloves', '银狼革半指护手'],
+  ['Snow Cotton Trousers', '雪木棉软甲裤'],
+  ['Loboskin Shoes', '银狼革皮靴'],
+  ['Loboskin Coat', '银狼革外套'],
+  ['Loboskin Gloves', '银狼革手套'],
+  ['Snow Cotton Breeches', '雪木棉马裤'],
+  ['Loboskin Boots', '银狼革长靴'],
+  ['Snakebite Headband', '蛇咬头带'],
+  ['Snakebite Gilet', '蛇咬背心'],
+  ['Snakebite Halfgloves', '蛇咬半指手套'],
+  ['Snakebite Gaskins', '蛇咬束膝裤'],
+  ['Snakebite Boots', '蛇咬长靴'],
+  ["Painter's Beret", '画家贝雷帽'],
+  ["Painter's Tabard", '画家罩衣'],
+  ["Painter's Halfgloves", '画家半指手套'],
+  ["Painter's Slops", '画家工作裤'],
+  ["Painter's Pattens", '画家木底鞋'],
+  ["Woodland Warden's Top", '林地守护者上装'],
+  ["Woodland Warden's Fingerstalls", '林地守护者指套'],
+  ["Woodland Warden's Breeches", '林地守护者马裤'],
+  ["Woodland Warden's Longboots", '林地守护者长靴'],
+  ["Woodland Warden's Skirt", '林地守护者短裙'],
+  ["Woodland Warden's Attire (Breeches)", '林地守护者马裤装备套装'],
+  ["Woodland Warden's Attire (Skirt)", '林地守护者短裙装备套装'],
+  ["Brand-new Alisaie's Attire", '新款阿莉塞服装套装'],
+  ['Leafman Head', '草人头'],
+  ['Artful Afflatus Work Cap', '灵感巧匠工作帽'],
+  ['Artful Afflatus Work Shirt', '灵感巧匠工作衫'],
+  ['Artful Afflatus Halfgloves', '灵感巧匠半指手套'],
+  ['Artful Afflatus Hose', '灵感巧匠骑兵裤'],
+  ['Artful Afflatus Workboots', '灵感巧匠工作靴'],
+  ["Natural Afflatus Trapper's Hat", '灵感大地狩猎帽'],
+  ['Natural Afflatus Jacket', '灵感大地外套'],
+  ['Natural Afflatus Halfgloves', '灵感大地半指手套'],
+  ['Natural Afflatus Culottes', '灵感大地及膝裤'],
+  ['Natural Afflatus Boots', '灵感大地矮靴'],
+  ["Lunar Envoy's Gear of Fending Coffer (IL 630)", '月使御敌装备箱（品级630）'],
+  ["Lunar Envoy's Gear of Maiming Coffer (IL 630)", '月使制敌装备箱（品级630）'],
+  ["Lunar Envoy's Gear of Striking Coffer (IL 630)", '月使强袭装备箱（品级630）'],
+  ["Lunar Envoy's Gear of Aiming Coffer (IL 630)", '月使精准装备箱（品级630）'],
+  ["Lunar Envoy's Gear of Scouting Coffer (IL 630)", '月使游击装备箱（品级630）'],
+  ["Lunar Envoy's Gear of Healing Coffer (IL 630)", '月使治愈装备箱（品级630）'],
+  ["Lunar Envoy's Gear of Casting Coffer (IL 630)", '月使咏咒装备箱（品级630）'],
+  ["Wake Doctor's Attire", '守夜医套装'],
+  ['Fat Cat Loungewear (Halfslops)', '猫小胖五分裤套装'],
+  ['Fat Cat Loungewear (Shorts)', '猫小胖短裤套装'],
+  ['Prestige Attire of Light', '威望光之套装'],
+  ['Prestige Shadow Fuma Attire', '威望风魔装束·阴'],
+  ['Plain Pajamas', '朴素寝室套装'],
+  ['Cactuar Pajamas', '仙人刺寝室套装'],
+  ['Chocobo Pajamas', '陆行鸟寝室套装'],
 ]) {
   assert.equal(officialRows.get(en), zh, '国服物品表应支持 Gearsets 译名：' + en);
 }
+
+// Exhaustively verify the official colored Corsage category (including
+// Tulip wristbands and mixed-color variants) against the actual source TSV.
+const corsages = [...officialRows].filter(([en]) => /^(Red|Blue|Yellow|Green|Orange|Purple|White|Black|Rainbow) .+ Corsage$/u.test(en));
+assert.ok(corsages.length >= 170, '国服彩色花饰分类完整覆盖');
+for (const [en, zh] of corsages) itemIndex[en] = zh;
+for (const [en, zh] of corsages) {
+  assert.equal(tr(en), zh, '花饰采用单件官译：' + en);
+  assert.equal(tr(en + ' Set'), zh, '花饰不得附加套装后缀：' + en);
+}
+assert.equal(tr('Rainbow Unverified Corsage'), null);
+itemIndex['Red Unverified Corsage'] = '蓝色未知头花';
+assert.equal(tr('Red Unverified Corsage'), null, '不能接受不一致颜色');
+delete itemIndex['Red Unverified Corsage'];
 
 // Full-source category audit: do not validate a tiny handpicked set while
 // omitting the hundreds of official outfit packages. The English-to-Chinese
@@ -608,6 +953,32 @@ assert.equal(search('雾迹御敌'), 'Mistwake Fending');
 assert.equal(search('马雅科夫精准'), 'Mayakov Aiming');
 assert.equal(search('希望套装女'), 'Hope [F]', '括号符号不影响匹配');
 assert.equal(search('星际科技巧匠'), 'Star Tech Crafting');
+assert.equal(search('卡冈图亚革强袭'), 'Gargantuaskin Striking');
+assert.equal(search('落雷绢大地'), 'Thunderyards Gathering');
+assert.equal(search('闪亮胜者王冠'), "Glossy Winner's");
+assert.equal(search('哑光胜者王冠'), "Matte Winner's");
+assert.equal(search('海岛树叶头饰'), 'Island Leaf');
+assert.equal(search('海岛迷你礼帽'), 'Minmisle');
+assert.equal(search('硌狮服装套装'), 'Hrothgar Female');
+assert.equal(search('银狼革大地'), 'Loboskin Gathering');
+assert.equal(search('雪木棉巧匠'), 'Snow Cotton Crafting');
+assert.equal(search('画家套装'), "Painter's");
+assert.equal(search('蛇咬套装'), 'Snakebite');
+assert.equal(search('林地守护者马裤'), 'Woodland Warden (Breeches)');
+assert.equal(search('林地守护者短裙'), 'Woodland Warden (Skirt)');
+assert.equal(search('草人头'), 'Leafman Head');
+assert.equal(search('灵感巧匠'), 'Artful Afflatus');
+assert.equal(search('灵感大地'), 'Natural Afflatus');
+assert.equal(search('新款阿莉塞'), "Brand New Alisaie's");
+assert.equal(search('仙人刺寝室'), 'Cactuar Pajamas');
+assert.equal(search('陆行鸟寝室'), 'Chocobo Pajamas');
+assert.equal(search('猫小胖五分裤'), 'Fat Cat (Halfslops)');
+assert.equal(search('猫小胖短裤'), 'Fat Cat (Shorts)');
+assert.equal(search('朴素寝室'), 'Plain Pajamas');
+assert.equal(search('威望光之'), 'Prestige Light');
+assert.equal(search('威望风魔装束·阴'), 'Prestige Shadow Fuma');
+assert.equal(search('守夜医套装'), 'Wake Doctor');
+assert.equal(search('月使御敌'), 'Lunar Envoy Fending');
 assert.equal(search('装束'), null, '不同套装无公共英文片段时不随意选一个');
 assert.equal(search('普利修治愈'), null, '不能补出不存在的职能变体');
 assert.equal(search('幻境意象御敌裤'), null, '不能吞掉额外无关关键词');
@@ -620,6 +991,8 @@ assert.deepEqual(rows.map(r => r.native).slice(0, 3), [
 ]);
 assert.ok(rows.some(r => r.native === 'Mistwake Fending'));
 assert.ok(rows.some(r => r.native === "War Cloud's Fending"));
+assert.ok(api.suggestECGearsetsByZh('卡冈图亚革强袭').some(r => r.native === 'Gargantuaskin Striking'));
+assert.ok(api.suggestECGearsetsByZh('落雷绢大地').some(r => r.native === 'Thunderyards Gathering'));
 assert.ok(!api.suggestECGearsetsByZh('治愈').some(r => r.native === "Prishe's Healing"),
   '不展示不存在的职业变体');
 assert.deepEqual(api.suggestECGearsetsByZh('希望套装').map(r => r.native), ['Hope [F]', 'Hope [M]']);
@@ -661,6 +1034,9 @@ try {
   for (const [native, expected] of [
     ['Festival Neotunic ', '欢庆新式文化衫'],
     ['Ceremonial Scouting', '仪仗游击'],
+    ['Coronal', '盛花'],
+    ["Lord's", '领主'],
+    ['Onion', '洋葱'],
     ['Phantom Vision Fending', '幻境意象御敌'],
     ['Hempen Viera Male', '维埃拉族男性贴身衣'],
     ["Fallen's", '堕落'],
@@ -673,6 +1049,21 @@ try {
     api.translateECGearsetNames();
     assert.equal(node.nodes.map(x => x.nodeValue).join(''), expected + '套装',
       native + ' 再次扫描保持幂等');
+  }
+  for (const [native, expected] of [
+    ['Cloche', '花草帽'],
+    ['Goblin', '哥布林兜帽'],
+    ['Pelubill', '佩鲁佩鲁突骑帽'],
+    ['Spriggan Cap', '魔石精兜帽'],
+  ]) {
+    const node = splitTitle(native);
+    scope.headings = [node];
+    api.translateECGearsetNames();
+    assert.equal(node.nodes.map(x => x.nodeValue).join(''), expected,
+      native + ' 单件详情页不显示 Set 后缀');
+    api.translateECGearsetNames();
+    assert.equal(node.nodes.map(x => x.nodeValue).join(''), expected,
+      native + ' 单件详情页重复扫描保持幂等');
   }
   const hoodedH1 = splitTitle('Form-fitting Plain Hooded');
   scope.headings = [hoodedH1];

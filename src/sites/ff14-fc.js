@@ -4,7 +4,7 @@ import { _tablesReady, dataGetIndex, resolveAllByName, resolveByHash, resolveDye
 import { cacheRegister } from '../core/cache-primitives.js';
 import { DICT_FC, lookupDutyName } from '../core/data/dictionary.js';
 import { SKIP_TAGS, _markScan, localScope, queryIn, snapshotTranslationNodes } from '../core/dom.js';
-import { lookupJp2Zh } from '../core/item-resolver.js';
+import { lookupJp2Zh, lookupShopCostumeSet } from '../core/item-resolver.js';
 import { createTranslationObserver } from '../core/observer.js';
 import { safe } from '../core/runtime.js';
 export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHeadings, fcSetDisplayText, FC_ROLE_ZH, _fcAcceptNode, _fcCanReplaceAt, _procFCNode, _trFCDecor, _trFCExact, _trFCName, _trFCSubstr, _wowFCInput, _trFCAttr, bindFCBanners, fcLinkZhName, fixFCMenu, rewriteFCForeignLink, startFC, trFC, trFCSegments, translateFCPage, translateFCTitle, trimFCNode };
@@ -62,8 +62,12 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
     return fcNormalizedNames.get(fcNameKey(name)) || null;
   }
 
+  const FC_ITEM_NAME_ALIASES = new Map([
+    ['東方旅芸人草履', '东方旅行艺人皮鞋'], // Item 40455; old shop label "Far Eastern Performer's Zori"
+    ['アークエンジェル・スレイヤーバイザー', '方舟天使制敌护面'], // Item 44519; renamed from Visor to Face Guard
+  ]);
   function fcItemName(name) {
-    return lookupJp2Zh(name) || fcNormalizedItem(name);
+    return FC_ITEM_NAME_ALIASES.get(name) || lookupJp2Zh(name) || fcNormalizedItem(name);
   }
 
   // Mirapri Life 的 GARO 整套装备标题省略「の装束」，例如「魔戒法師・陽」。
@@ -90,9 +94,45 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
     ['ネオシチズン・コスチュームセット', '新生国民套装'],
     ['カーウェン', '卡文套装'],
     ['ゼロルミナリー・コスチュームセット', '零点套装'],
+    // The shop title differs from the in-game attire name. These pairs
+    // are confirmed by the Chinese store and Item 50721/50722/45522.
+    ['バトルフィールドローズ・コスチュームセット', '战场玫瑰套装'],
+    ['ハンブル・コスチュームセット', '平民套装'],
+    ['セイニャー・コスチュームセット', '领主装备套装'],
+    // The official outfit combination name (Item 45109) already expresses a set.
+    ['ブルーサマーセット（女性用）', '蔚蓝女式夏装组合'],
+    // Full set labels observed in the live recommendation cards. Game item
+    // records 50585, 8111, 14855, 28606, 15481 and 32332–32333 establish
+    // the set identity or the localized shop/gear family name.
+    ['アイディアル・スースセイヤー', '理想化的预占套装'],
+    ['スウィートドリームアタイア', '美梦套装'],
+    ['東方殿方衣装セット', '东方公子装束'],
+    ['東方美玉衣装セット', '东方美玉装束'],
+    ['風雅衣装セット', '风雅装束'],
+    ['エデンモーン・キャスター', '伊甸之晨咏咒套装'],
+    // JP store titles differ from CN store / item names; use whole-label matches.
+    // Gear stems verified against Item 46032 and Item 11338/11352.
+    ['クワイヤーセット', '唱诗班套装'],
+    ['アイメリク・コスチュームセット', '总骑士长套装'],
+    ['クルル・コスチュームセット', '血盟聆听者套装'],
+    ['スターライトセット', '星芒套装'],
+    ['セレモニアル・ディフェンダー', '仪仗御敌套装'],
+    ['シャーレアン・パンクラティアスト', '萨雷安混斗者套装'],
   ]);
   function fcVerifiedSetName(name) {
-    return FC_VERIFIED_SET_ALIASES.get(name) || null;
+    if (typeof name !== 'string') return null;
+    const verified = FC_VERIFIED_SET_ALIASES.get(name);
+    if (verified) return verified;
+    // Seasonal shop bundles use gendered titles, while the actual item
+    // record names the corresponding top + bottom combination.
+    const summer = /^(レッド|グリーン|ブルー|ソーラー|ルナ|パールブラック|パールホワイト|ストライプ)サマーセット[（(]([男女])性用[）)]$/u.exec(name);
+    if (summer) {
+      const prefix = summer[1].startsWith('パール') ? summer[1] + '・' : summer[1];
+      const part = summer[2] === '女' ? 'ホルター' : 'トップ';
+      const values = resolveAllByName(prefix + 'サマー' + part + '・セット');
+      return values.length === 1 && values[0].endsWith('夏装组合') ? values[0] : null;
+    }
+    return lookupShopCostumeSet(name);
   }
 
   function fcVerifiedSetText(text, label) {
@@ -208,16 +248,14 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
     return { out, changed };
   }
   function translateBracketedDuties(text) {
-    const chunks = text.split('】');
-    for (let index = 0; index < chunks.length - 1; index++) {
-      const chunk = chunks[index];
-      const opening = chunk.indexOf('【');
-      if (opening < 0) continue;
-      const names = chunk.slice(opening + 1);
-      chunks[index] = chunk.slice(0, opening + 1)
-        + names.split(/([/／])/u).map(name => lookupDutyName(name) || name).join('');
-    }
-    return chunks.join('】');
+    // Both title variants occur on the native equipment catalogue, including
+    // the source badges appended to titles and thumbnail alt labels.
+    return text.replace(/【([^【】]{1,160})】|〖([^〖〗]{1,160})〗/gu,
+      (whole, black, white) => {
+        const names = black ?? white;
+        const localized = names.split(/([/／])/u).map(name => lookupDutyName(name) || name).join('');
+        return whole[0] + localized + whole.at(-1);
+      });
   }
 
   function _trFCSubstr(text, t0, core) {
@@ -253,28 +291,91 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
     return text.replace(label, result);
   }
 
-  function fcArticleTitle(text, label) {
+  // The native AF article starts with a job/AF generation, not the outfit.
+  // Resolve its trailing set label in the same equipment-page context as cards.
+  function fcAFArticleSetName(native, path, element) {
+    const record = FC_VERIFIED_SHORT_SET_PATHS.get(native);
+    const linked = fcLinkedPath(element);
+    if (record && (linked === record.path || (linked === undefined && path === record.path))) return record.zh;
+    if (record?.strictLink) return null;
+    const suffix = /(?:套装|装束|组合)(?:·[阴阳])?(?:〖[^〖〗]+〗|（[^（）]+）)?$/u;
+    const direct = fcKnownName(native);
+    const series = (suffix.test(direct || '') ? direct : null)
+      || _getSeriesMap().get(native) || fcVerifiedSetName(native)
+      || _getSeriesPfx().get(native) || (!fcItemName(native) && _getItemPfx().get(native));
+    if (!series || (series === native && !suffix.test(series))) return null;
+    return suffix.test(series) ? series : series + '套装';
+  }
+
+  function fcAFArticleTitle(text, label, path, element) {
+    const nativeFrame = '各種族での見た目・入手方法';
+    const split = label.indexOf(nativeFrame);
+    if (split < 0) return null;
+    const header = /^([【〖]FF14[】〗])(.{1,24}?)AF(\d{1,2})?(?:[（(](アネモス|PvP)[）)])?装備(?:[（(]Lv(\d{1,3})[）)])?(👗?)$/u.exec(label.slice(0, split));
+    if (!header || (!header[3] && header[4] !== 'PvP')) return null;
+    const tail = /^([【〖])(.{1,80})([】〗])(?=$|\s*[|｜])/u.exec(label.slice(split + nativeFrame.length));
+    if (!tail) return null;
+    const [, marker, nativeJob, generation = '', variant, level, icon] = header;
+    const [, open, native, close] = tail;
+    const job = fcUIValue(nativeJob === '赤魔導士' ? '赤魔道士' : nativeJob);
+    const name = fcAFArticleSetName(native, path, element);
+    const frame = fcUIValue('各種族での見た目・入手方法');
+    const variantZh = variant === 'アネモス' ? fcUIValue(variant) : variant;
+    // Keep unresolved native labels intact for the data-ready rescan.
+    if (!job || !name || !frame || (variant && !variantZh)) return text;
+    const qualifier = variantZh ? '（' + variantZh + '）' : '';
+    const levelZh = level ? '（' + level + '级）' : '';
+    return text.replace(header[0] + nativeFrame + tail[0], marker + job + ' AF' + generation + qualifier
+      + '装备' + levelZh + icon + frame + open + name + close);
+  }
+
+  // Article source tags are metadata, not item-name fragments. In particular,
+  // the Arcadion division must be translated as a unit instead of producing 中量级級.
+  function fcArticleSourceLabel(original, translated) {
+    if (!/^[【〖]FF14[】〗]/u.test(original.trim()) || translated === original) return translated;
+    // AF titles end in an outfit name rather than an acquisition-source tag.
+    if (/^[【〖]FF14[】〗].{1,24}?AF(?:\d{1,2}|[（(]PvP[）)])/u.test(original.trim())) return translated;
+    const source = /(?:各種族での)?見た目・入手方法([【〖])([^】〗]{1,100})([】〗])/u.exec(original);
+    if (!source) return translated;
+    const zh = fcUIValue('article:source:' + source[2]) || lookupDutyName(source[2]);
+    if (!zh) return translated;
+    const frame = fcUIValue(source[0].startsWith('各種族での') ? '各種族での見た目・入手方法' : '見た目・入手方法');
+    return translated.replace(/(?:各種族での見た目・入手方法|見た目・入手方法|各种族外观·获取方式|外观·获取方式)[【〖][^】〗]{1,100}[】〗]/u,
+      () => frame + source[1] + zh + source[3]);
+  }
+
+  function fcArticleTitle(text, label, path, element) {
     // 站点使用【FF14】和〖FF14〗两种文章标题括号；已是套装名时不再追加“装备”。
     // 较新文章可能省略 👗，直接使用「装備各種族での見た目・入手方法」。
     const match = /^([【〖]FF14[】〗])(.{1,80}?)(装備)?(?=([👗💍✂⚔])|各種族での見た目・入手方法)/u.exec(label);
     if (!match) return null;
     const scoped = FC_VERIFIED_SHORT_SET_PATHS.get(match[2]);
-    const path = globalThis.location?.pathname || '';
-    // 详情页标题与 document.title 并非 DOM 套装标题，需单独恢复已核实的短称。
-    const scopedName = scoped?.path === path ? scoped.zh : null;
-    const name = fcVerifiedSetName(match[2]) || scopedName || fcKnownName(match[2]);
-    if (!name || name === match[2]) return null;
+    const linked = fcLinkedPath(element);
+    const target = linked === undefined ? path : linked;
+    // Match a full outfit only in an equipment-page or linked catalogue context.
+    const scopedName = scoped?.path === target ? scoped.zh : null;
+    const isOutfit = match[4] === '👗' || !match[4];
+    const setName = isOutfit && /^\/equipment\/[^/]+\/?$/u.test(target || '')
+      ? fcAFArticleSetName(match[2], path, element) : null;
+    const name = setName || fcVerifiedSetName(match[2]) || scopedName || fcKnownName(match[2]);
+    if (!name || (name === match[2] && !setName)) return null;
     // 仅完整系列名且确有「装備」的文章标题加“套装”；
     // 单件物品与武器继续保留“装备”，未核实系列不猜译。
     const mappedSeries = _getSeriesMap().get(match[2]);
     const outfitArticle = match[4] === '👗' || !match[4];
     const isKnownOutfit = match[3] && outfitArticle && mappedSeries === name;
     let suffix = '';
-    if (!/(?:套装|装束)(?:·[阴阳])?$/u.test(name)) {
+    if (!/(?:套装|装束|组合)(?:·[阴阳])?(?:〖[^〖〗]+〗|（[^（）]+）)?$/u.test(name)) {
       if (isKnownOutfit) suffix = '套装';
       else if (match[3]) suffix = '装备';
     }
-    const translated = text.replace(match[0], match[1] + name + suffix);
+    let translated = text.replace(match[0], match[1] + name + suffix);
+    // The article frame is known UI, even before the item tables are ready.
+    // Preserve unknown source labels rather than guessing their game names.
+    const template = '各種族での見た目・入手方法';
+    const frame = fcUIValue(template);
+    if (frame) translated = translated.replace(template, frame);
+    translated = translateBracketedDuties(translated);
     return _trFCSubstr(translated, translated.trim(), '') || translated;
   }
 
@@ -347,6 +448,16 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
       if (set && duty)
         return text.replace(label, '可直观查看“' + set + '”在团队任务“' + duty + '”的哪些宝箱中掉落。');
     }
+    const unlock = /^「([^「」]{2,90})」の開放条件$/u.exec(label);
+    if (unlock) {
+      const duty = lookupDutyName(unlock[1]);
+      if (duty) return text.replace(label, '“' + duty + '”的开放条件');
+    }
+    const introduction = /^(.{2,90})とは$/u.exec(label);
+    if (introduction) {
+      const duty = lookupDutyName(introduction[1]);
+      if (duty) return text.replace(label, duty + '介绍');
+    }
     return trFCDutyDetail(text, label);
   }
 
@@ -385,18 +496,58 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
     return trFCRelated(text, t0) || trFCAcquisition(text, t0);
   }
 
-  function trFC(text, path = globalThis.location?.pathname || '') {
+  // A reviewed complete article title must win before scoped short-name
+  // rewriting removes its native prefix. Accept both native bracket styles.
+  function fcExactArticleText(text, label) {
+    if (!/^[【〖]FF14[】〗]/u.test(label)) return null;
+    const brand = /[|｜]\s*ミラプリライフ$/u.exec(label);
+    const title = brand ? label.slice(0, brand.index).trimEnd() : label;
+    const key = title.replace(/^〖FF14〗/u, '【FF14】').replace(/〖([^〖〗]+)〗$/u, '【$1】');
+    let zh = fcUIValue(key);
+    if (!zh) return null;
+    if (title.startsWith('〖FF14〗')) zh = zh.replace(/^【FF14】/u, '〖FF14〗');
+    if (title.endsWith('〗')) zh = zh.replace(/【([^【】]+)】$/u, '〖$1〗');
+    if (brand) zh += label.slice(title.length, -'ミラプリライフ'.length) + (fcUIValue('ミラプリライフ') || 'Mirapri Life');
+    return text.replace(label, () => zh);
+  }
+
+  // The NieR catalogue abbreviates set names before the role qualifier.
+  // Resolve the same linked detail identity in cards and document.title,
+  // never translate the Japanese role suffix as an isolated fragment.
+  function fcScopedArticleText(text, label, path, element) {
+    const match = /^([【〖]FF14[】〗])([^()（）]{1,80})[（(]([^()（）]{1,60})[）)]装備(👗?)各種族での見た目・入手方法/u.exec(label);
+    if (!match) return null;
+    const [, marker, native, role, icon] = match;
+    const record = FC_VERIFIED_SHORT_SET_PATHS.get(native);
+    const roleZh = fcUIValue('article:role:' + role);
+    const target = fcLinkedPath(element);
+    if (!record || record.path !== (target === undefined ? path : target) || !roleZh) return null;
+    const frame = fcUIValue('各種族での見た目・入手方法');
+    const result = text.replace(match[0], () => marker + record.zh + '（' + roleZh + '）' + icon + frame);
+    return fcArticleSourceLabel(text, translateBracketedDuties(result))
+      .replace(/([|｜]\s*)ミラプリライフ$/u, (_, separator) => separator + fcUIValue('ミラプリライフ'));
+  }
+
+  function trFC(text, path = globalThis.location?.pathname || '', element = null) {
     if (!text) return text;
+    const label = text.trim();
+    return fcExactArticleText(text, label) ?? fcScopedArticleText(text, label, path, element)
+      ?? fcArticleSourceLabel(text, trFCText(text, path, element));
+  }
+
+  function trFCText(text, path, element) {
     const t0 = text.trim();
     if (!t0) return text;
     const exact = _trFCExact(text, t0, path);
     if (exact !== null) return exact;
+    const afArticle = fcAFArticleTitle(text, t0, path, element);
+    if (afArticle !== null) return afArticle;
     const dynamic = trFCDynamic(text, t0);
     if (dynamic !== null) return dynamic;
     if (t0.length > 120) return text;
     const equipment = fcJobEquipment(text, t0);
     if (equipment !== null) return equipment;
-    const article = fcArticleTitle(text, t0);
+    const article = fcArticleTitle(text, t0, path, element);
     if (article !== null) return article;
     const core = t0.replace(FC_DECOR_HEAD, '').replace(FC_DECOR_TAIL, '').trim();
     const s2 = _trFCDecor(text, t0, core);
@@ -564,26 +715,55 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
   // 装备详情页把整套装备简写为系列词。以对应详情 URL 严格定位，
   // 按国服单件装备官方词干给系列标题加展示后缀；不是新的物品官方名称。
   // 特别注意水晶塔的风魔/洋葱与 PvP 威望装束、深红与同名家具不得混淆。
-  const FC_VERIFIED_SHORT_SET_PATHS = new Map([
-    ['オブ・ライト', { path: '/equipment/of_light/', zh: '光之套装', plain: true, strictLink: true, crystal: true }],
-    ['ロイヤル', { path: '/equipment/royal/', zh: '皇室套装', plain: true, strictLink: true, crystal: true }],
-    ['クリムゾン', { path: '/equipment/crimson/', zh: '深红套装', plain: true, strictLink: true, crystal: true }],
-    ['バラード', { path: '/equipment/ballad/', zh: '民谣套装', plain: true, strictLink: true, crystal: true }],
-    ['風魔', { path: '/equipment/fuma/', zh: '风魔套装', plain: true, strictLink: true, crystal: true }],
-    ['オニオン', { path: '/equipment/onion/', zh: '洋葱套装', plain: true, strictLink: true, crystal: true }],
-    ['夜桜', { path: '/equipment/yozakuras/', zh: '夜樱套装' }],
-    ['ビーストマスター', { path: '/equipment/beastmasters/', zh: '兽主套装' }],
-    ['コスモエクスプローラー', { path: '/equipment/cosmic_explorers/', zh: '宇宙探索者套装' }],
-  ]);
+  // Verified whole-set labels and destination paths live in dict-fc.json (excluded from source CPD).
+  const FC_VERIFIED_SHORT_SET_PATHS = new Map(
+    Object.entries(DICT_FC).flatMap(([key, raw]) => {
+      if (!key.startsWith('fcset:')) return [];
+      try {
+        const record = JSON.parse(raw);
+        if (!record || typeof record.path !== 'string' || typeof record.zh !== 'string') return [];
+        return [[key.slice(6), record]];
+      } catch {
+        return [];
+      }
+    })
+  );
 
-  // 无链接时可按页面判断；站外或无法解析的链接不得借用页面上下文。
-  function fcLinkedPath(element) {
-    const link = element?.closest?.('a[href]');
-    if (!link) return undefined;
+  // The catalogue uses 【】 while native article headings also use 〖〗.
+  // Register only whole-label variants of existing scoped entries. Newly
+  // appended variants normalize to the same two keys, so iteration terminates.
+  for (const [native, record] of FC_VERIFIED_SHORT_SET_PATHS) {
+    const alternate = native.replaceAll('【', '〖').replaceAll('】', '〗');
+    const catalogue = native.replaceAll('〖', '【').replaceAll('〗', '】');
+    for (const variant of [alternate, catalogue]) {
+      if (!FC_VERIFIED_SHORT_SET_PATHS.has(variant)) FC_VERIFIED_SHORT_SET_PATHS.set(variant, record);
+    }
+  }
+
+  function fcAnchorPath(link) {
     try {
       const url = new URL(link.getAttribute('href'), globalThis.location?.href || 'https://ff14-fc.com/');
       return /^(?:www\.)?ff14-fc\.com$/iu.test(url.hostname) ? url.pathname : null;
     } catch { return null; }
+  }
+
+  // Native catalogue cards have dd/h4 labels outside the image/article
+  // anchor. Only a single distinct equipment URL within the actual card
+  // can establish the identity; never use a neighbour or a foreign link.
+  function fcCatalogueCardPath(element) {
+    const heading = element?.closest?.('h4,h3,img');
+    const card = heading?.closest('#search-filter-results-8722 .equipment-search-results-content > dl');
+    if (!card) return undefined;
+    const paths = new Set([...card.querySelectorAll('a[href]')]
+      .map(fcAnchorPath).filter(path => /^\/equipment\/[^/]+\/?$/u.test(path || ''))
+      .map(path => path.replace(/\/?$/u, '/')));
+    return paths.size === 1 ? [...paths][0] : null;
+  }
+
+  // 无链接时可按页面判断；站外或无法解析的链接不得借用页面上下文。
+  function fcLinkedPath(element) {
+    const link = element?.closest?.('a[href]');
+    return link ? fcAnchorPath(link) : fcCatalogueCardPath(element);
   }
 
   function fcMatchingSetLink(element, targetPath) {
@@ -642,7 +822,7 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
     // 必须有正式系列对照；数据尚未就绪时保持原文，避免「漆黒」
     // 被通用 UI 词典先替换成资料片名而无法在数据加载后纠正。
     const official = verified?.zh || _getSeriesMap().get(short + 'の装束');
-    if (!/(?:套装|装束)$/u.test(official || '')) return label;
+    if (!verified && !/(?:套装|装束)$/u.test(official || '')) return label;
     if (isArticle) {
       const replaced = label.replace(short, official);
       // “夜樱套装装备”不是自然中文标题；保留后续说明与原链接。
@@ -655,7 +835,8 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
     const path = globalThis.location?.pathname || '';
     let result = value;
     for (const [native, record] of FC_VERIFIED_SHORT_SET_PATHS) {
-      if (path !== record.path && !fcMatchingSetLink(node, record.path)) continue;
+      const linked = fcMatchingSetLink(node, record.path);
+      if (!linked && (path !== record.path || record.itemConflict)) continue;
       // A related-image alt can be a bare series label rather than a sentence.
       if (result === native) return record.zh;
       result = result.replaceAll('「' + native + '」', '「' + record.zh + '」');
@@ -696,8 +877,11 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
     const allRaces = /^ミラプリ「([^「」]{1,80})」装備の見た目を各種族で紹介(\d{1,3})$/u.exec(value);
     const native = racePhoto?.[1] || allRaces?.[1];
     if (!native) return null;
-    const name = fcScopedSetName(native, node) || fcVerifiedSetName(native)
-      || fcGaroSetName(native) || fcItemName(native);
+    const record = FC_VERIFIED_SHORT_SET_PATHS.get(native);
+    // Both gallery formats can depict an individual piece, not just the
+    // whole outfit. A shared native label must retain its individual item name.
+    const scoped = !record?.itemConflict ? fcScopedSetName(native, node) : null;
+    const name = scoped || fcVerifiedSetName(native) || fcGaroSetName(native) || fcItemName(native);
     if (!name) return null;
     if (racePhoto) {
       const race = fcUIValue(racePhoto[2]);
@@ -738,38 +922,98 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
     // 仅处理已能完整对照的独立系列名；不能给句子、部件名或半译词添后缀。
     const localized = translated.trim();
     if (localized !== officialName + fullBody && !(fullBody && localized === source)) return translated;
-    if (/(?:套装|装束)(?:·[阴阳])?$/u.test(officialName)) {
+    if (/(?:套装|装束|组合)(?:·[阴阳])?(?:〖[^〖〗]+〗|（[^（）]+）)?$/u.test(officialName)) {
       return fullBody && localized === source
         ? original.replace(source, officialName + fullBody) : translated;
     }
     return translated.replace(localized, officialName + '套装' + fullBody);
   }
 
+  function fcRecommendationText(node, raw, label) {
+    const exact = fcVerifiedSetName(label) || fcGaroSetName(label) || _getSeriesMap().get(label);
+    if (exact) return fcSetDisplayText(node, raw, raw.replace(label, () => exact));
+    const group = /^(.{1,60}?)[（(]([^（）()]{1,60})[）)]$/u.exec(label);
+    if (!group) return null;
+    const base = group[1].trim();
+    const family = _getSeriesMap().get(base) || fcVerifiedSetName(base)
+      || _getItemPfx().get(base) || _getSeriesPfx().get(base) || lookupDutyName(base);
+    const roles = group[2].split('・').map(role => fcUIValue(role.trim()));
+    if (family && roles.every(Boolean)) {
+      return raw.replace(label, () => family + '（' + roles.join('、') + '）');
+    }
+    // A complete item identity still takes precedence over an unknown group.
+    const candidates = resolveAllByName(label);
+    return candidates.length === 1 ? raw.replace(label, () => candidates[0]) : raw;
+  }
+
+  // Native dungeon drop lists append the equipment slot to the exact item
+  // name. Resolve the complete game identity before translating the suffix.
+  // Unknown/ambiguous names must remain intact for the next data-ready pass.
+  function fcDropItemText(raw, label) {
+    const match = /^(.{1,100}?)[（(](頭防具|胴防具|手防具|脚防具|足防具)[）)]$/u.exec(label);
+    if (!match) return null;
+    const names = resolveAllByName(match[1].trim());
+    const slot = fcUIValue(match[2]);
+    return names.length === 1 && slot
+      ? raw.replace(label, () => names[0] + '（' + slot + '）') : raw;
+  }
+
+  function fcContextText(node, raw, label) {
+    const p = node.parentElement;
+    if (p?.closest?.('#info-drop .eorzeadb_link')) {
+      const drop = fcDropItemText(raw, label);
+      if (drop !== null) return drop;
+    }
+    const article = fcExactArticleText(raw, label)
+      ?? fcScopedArticleText(raw, label, globalThis.location?.pathname || '', p);
+    if (article !== null) return article;
+    // A verified page identity wins over generic recommendation/group
+    // parsing (which may otherwise hide a URL-specific name).
+    const garoBare = fcGaroBareHeading(node, label);
+    if (garoBare !== null) return raw.replace(label, () => garoBare);
+    if (p?.closest?.('#scrollad h5,.related_post__equipment .article_list__ttl')) {
+      const next = fcRecommendationText(node, raw, label);
+      if (next !== null) return next;
+    }
+    return fcCardText(node, raw, label);
+  }
+
   function trimFCNode(node) {
     const raw = node.nodeValue;
-    if (!raw?.trim()) return;
+    const label = raw?.trim();
+    if (!label || node.parentElement?.closest?.(FC_SKIP_SEL)) return;
+    const next = fcContextText(node, raw, label);
+    if (next !== raw) node.nodeValue = next;
+  }
+
+  function fcCardText(node, raw, label) {
     const p = node.parentElement;
-    if (p?.closest?.(FC_SKIP_SEL)) return;
-    const label = raw.trim();
-    const garoBare = fcGaroBareHeading(node, label);
-    if (garoBare !== null) {
-      if (garoBare !== label) node.nodeValue = raw.replace(label, garoBare);
-      return;
-    }
-    // 未取得可靠系列对应时宁可保留日文，不能用同名前缀套用单件装备译名。
     const path = globalThis.location?.pathname || '';
-    const fullBody = FC_FULL_SET_LABEL.exec(label)?.[0] || '';
-    const name = fullBody ? label.slice(0, -fullBody.length) : label;
-    if (fcSetTitleContext(p, label, path)
-      && /^[\u30a0-\u30ff\u4e00-\u9fff]{2,40}$/u.test(name)
-      && !(fcUIValue(name) || _getSeriesMap().get(name) || fcVerifiedSetName(name)
-        || _getSeriesPfx().get(name) || fcScopedSetName(name, p)
-        || (!fcItemName(name) && _getItemPfx().get(name)))) return;
+    if (fcSetTitleContext(p, label, path)) {
+      const next = fcSetCardOverride(p, raw, label);
+      if (next !== null) return next;
+    }
     const filter = p?.closest?.('label, h4, option') && p.closest('form.searchandfilter');
     const translated = filter && fcUIValue('filter:' + label);
-    const resolved = translated ? raw.replace(label, translated) : trFC(raw);
-    const next = fcSetDisplayText(node, raw, resolved);
-    if (next !== raw) node.nodeValue = next;
+    const resolved = translated ? raw.replace(label, translated) : trFC(raw, path, p);
+    return fcSetDisplayText(node, raw, resolved);
+  }
+
+  function fcSetCardOverride(element, raw, label) {
+    const fullBody = FC_FULL_SET_LABEL.exec(label)?.[0] || '';
+    const name = fullBody ? label.slice(0, -fullBody.length) : label;
+    const series = _getSeriesMap().get(name) || fcVerifiedSetName(name)
+      || fcGaroSetName(name) || fcScopedSetName(name, element) || _getSeriesPfx().get(name);
+    // Sidebar cards also contain individual clothing and accessories.
+    const candidates = resolveAllByName(name);
+    if (!series && !fullBody && candidates.length === 1 && candidates[0] !== name) {
+      return raw.replace(label, () => candidates[0]);
+    }
+    const prefix = !candidates.length && _getItemPfx().get(name);
+    if (/^[\u30a0-\u30ff\u4e00-\u9fff]{2,40}$/u.test(name)
+        && !(fcUIValue(name) || series || prefix)) return raw;
+    if (!series && !prefix && candidates.length > 1) return raw;
+    return null;
   }
 
   // v1.2.8：节点分派拆为子步骤（降认知复杂度）
@@ -782,8 +1026,15 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
   }
 
   function _wowFCInput(n) {
-    const ph = n.getAttribute('placeholder');
-    if (ph) { const nn = trFC(ph); if (nn !== ph) n.setAttribute('placeholder', nn); }
+    // Search & Filter stores its accessible field name in title, even
+    // when the visible placeholder was already localized.
+    for (const attr of ['placeholder', 'title', 'aria-label']) {
+      const label = n.getAttribute(attr);
+      if (label) {
+        const zh = trFC(label);
+        if (zh !== label) n.setAttribute(attr, zh);
+      }
+    }
     // v1.2.1：合并原被 2882 分支遮蔽的 input[value] 处理（v1.12.7 起从未生效；仅 submit/button/reset 防误伤）
     const v0 = n.getAttribute('value');
     if (v0 && v0.length <= 24 && /^(submit|button|reset)$/i.test(n.getAttribute('type') || '')) {
@@ -792,9 +1043,43 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
     }
   }
 
+  // Recommendation thumbnails often repeat the visible title. Use the same
+  // context-sensitive resolver for both, but leave distinct captions alone.
+  function fcLinkedArticleAlt(image, value) {
+    const label = value.trim();
+    const linked = fcLinkedPath(image);
+    if (!/^[【〖]FF14[】〗]/u.test(label)
+        || !/^\/equipment\/[^/]+\/?$/u.test(linked || '')) return null;
+    // Use the thumbnail's own target, not the unrelated page containing
+    // the recommendation. Resolve the untouched native article title
+    // before applying quoted set-name substitutions.
+    const translated = trFC(value, linked, image);
+    return translated !== value ? translated : null;
+  }
+
+  function fcRecommendationAlt(image, value) {
+    const article = fcLinkedArticleAlt(image, value);
+    if (article !== null) return article;
+    const exact = fcExactArticleText(value, value.trim());
+    if (exact !== null) return exact;
+    const heading = image.closest?.('#scrollad dl')?.querySelector('h5');
+    if (!heading) return null;
+    const label = value.trim();
+    const next = fcContextText({ parentElement: heading }, value, label);
+    const title = heading.textContent.trim();
+    return title === label || title === next.trim() ? next : null;
+  }
+
   function _trFCAttr(n, key) {
     const value = n.getAttribute(key);
     if (!value || value.length > 160) return;
+    if (key === 'alt') {
+      const card = fcRecommendationAlt(n, value);
+      if (card !== null) {
+        if (card !== value) n.setAttribute(key, card);
+        return;
+      }
+    }
     const match = key === 'title' && value.match(/^View all posts in (.+)$/);
     const group = match && DICT_FC[match[1]];
     const scoped = fcShortSetQuotedAttribute(value, n);
@@ -805,7 +1090,9 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
   }
   function _procFCImg(n) {
     const alt = n.getAttribute('alt');
-    if (alt && alt.length >= 2 && alt.length <= 90) _trFCAttr(n, 'alt');
+    const linkedArticle = alt && /^[【〖]FF14[】〗]/u.test(alt.trim())
+      && /^\/equipment\/[^/]+\/?$/u.test(fcLinkedPath(n) || '');
+    if (alt && alt.length >= 2 && alt.length <= (linkedArticle ? 160 : 90)) _trFCAttr(n, 'alt');
     if (n.hasAttribute('title')) _trFCAttr(n, 'title');
     if (n.hasAttribute('aria-label')) _trFCAttr(n, 'aria-label');
   }
