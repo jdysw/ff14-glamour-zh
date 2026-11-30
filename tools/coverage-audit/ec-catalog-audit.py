@@ -156,6 +156,7 @@ def select_filter(page, control):
     if not form.count() or form.evaluate("(f)=>f.method") != "get" or select.count() != 1:
         return None, {"control": control, "reason": "public GET select unavailable"}
     advanced_opened = False
+    advanced_trigger_meta = None
     if control == "rarity" and not select.is_visible():
         # The preceding real scan located Advanced Filters in a native
         # .collapse-trigger. Open it as a normal user would; never force a
@@ -166,14 +167,35 @@ def select_filter(page, control):
             return None, {"control": control, "reason": "advanced filter trigger unavailable"}
         trigger_text = trigger.inner_text().strip()[:80]
         trigger_class = trigger.get_attribute("class") or ""
-        trigger_expanded = trigger.get_attribute("aria-expanded")
+        advanced_trigger_meta = trigger.evaluate("""(el) => ({
+            tag: el.tagName, id: el.id || null,
+            className: typeof el.className === "string" ? el.className : "",
+            href: el.getAttribute("href"),
+            dataTarget: el.getAttribute("data-target"),
+            ariaExpanded: el.getAttribute("aria-expanded"),
+            parentTag: el.parentElement?.tagName || null,
+            parentClass: typeof el.parentElement?.className === "string" ? el.parentElement.className : "",
+            childTags: [...el.children].slice(0, 8).map(child => ({
+                tag: child.tagName,
+                className: typeof child.className === "string" ? child.className : ""
+            }))
+        })""")
         trigger.click(timeout=5000)
         try:
             select.wait_for(state="visible", timeout=10000)
         except PlaywrightTimeout:
+            select_meta = select.evaluate("""(el) => ({
+                visible: el.getClientRects().length > 0,
+                display: getComputedStyle(el).display,
+                visibility: getComputedStyle(el).visibility,
+                disabled: el.disabled,
+                parentTag: el.parentElement?.tagName || null,
+                parentClass: typeof el.parentElement?.className === "string" ? el.parentElement.className : "",
+                grandParentClass: typeof el.parentElement?.parentElement?.className === "string" ? el.parentElement.parentElement.className : ""
+            })""")
             return None, {"control": control, "reason": "advanced filter did not open",
                           "triggerText": trigger_text, "triggerClass": trigger_class,
-                          "triggerExpanded": trigger_expanded}
+                          "triggerMeta": advanced_trigger_meta, "selectMeta": select_meta}
         advanced_opened = True
     if not select.is_visible():
         return None, {"control": control, "reason": "native select hidden"}
@@ -184,6 +206,8 @@ def select_filter(page, control):
     original_url = page.url
     selection = {"control": control, "fromIndex": before, "requestedIndex": index,
                  "advancedOpened": advanced_opened}
+    if advanced_trigger_meta:
+        selection["advancedTrigger"] = advanced_trigger_meta
     try:
         with page.expect_navigation(wait_until="domcontentloaded", timeout=5000) as navigation:
             select.select_option(index=index, timeout=5000)

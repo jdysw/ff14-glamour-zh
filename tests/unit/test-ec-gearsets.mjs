@@ -142,6 +142,17 @@ for (const [native, zh] of [["Wolfram","钨钢套装"],["Hussar's","轻骑兵套
   assert.equal(tr(native + ' Set'), zh);
 }
 assert.equal(tr('Cobalt Tungsten Casting'), null, 'do not manufacture unobserved mixed-material role variants');
+for (const [native, zh] of [
+  ['Gargantuaskin Striking', '卡冈图亚革强袭套装'],
+  ['Thunderyards Aiming', '落雷绢精准套装'],
+  ['Thunderyards Scouting', '落雷绢游击套装'],
+  ['Thunderyards Gathering', '落雷绢大地套装'],
+]) {
+  assert.equal(tr(native), zh, native + ' 使用官方装备名称前缀');
+  assert.equal(tr(native + ' Set'), zh, native + ' 不重复添加套装后缀');
+}
+assert.equal(tr('Gargantuaskin Fending'), null, '不虚构未观察的卡冈图亚革职能');
+assert.equal(tr('Thunderyards Fending'), null, '不虚构未观察的落雷绢职能');
 for (const [native, zh] of [["Cosmosuit","宇航服套装"],["Noct","宵光套装"],["Astrum","星光套装"],["Gloam","暮光套装"],["Auroral","曙光套装"],["Evenstar","昏光套装"],["Daystar","晨光套装"],["Heavy Wolfram","钨钢重甲套装"],["Cashmere Healing","羊绒治愈套装"],["Protector's","保护者套装"],["Shikaree's","狩猎者套装"],["Magician's","魔术师套装"],["Manor War","庄园战斗精英套装"],["Manor Magic","庄园魔法导师套装"],["Mica Neotunic","亩鼠米卡文化衫"],["Cactuar Neotunic","仙人刺文化衫"],["Chocobo Neotunic","陆行鸟文化衫"],["Moogle Neotunic","莫古力文化衫"],["Plain Neotunic","纯色文化衫"],["Sharlayan Prodigy's","萨雷安神童装"]]) {
   assert.equal(tr(native), zh);
   assert.equal(tr(native + ' Set'), zh);
@@ -221,7 +232,11 @@ for (const [id, zh] of [
   ["6704","领主头盔"],["6709","领主胸甲"],["6715","领主软甲裤"],
   ["6721","领主手铠"],["6727","领主铠靴"],
   ["2956","洋葱面具"],["3272","洋葱之铠"],["3738","洋葱手铠"],
-  ["3513","洋葱垮裤"],["3957","洋葱长靴"]
+  ["3513","洋葱垮裤"],["3957","洋葱长靴"],
+  ["42485","卡冈图亚革强袭短衣"],["42487","卡冈图亚革强袭软甲裤"],
+  ["42490","落雷绢精准罩衣"],["42492","落雷绢精准软甲裤"],
+  ["42495","落雷绢游击罩衣"],["42497","落雷绢游击软甲裤"],
+  ["43320","落雷绢大地坎肩"],["43322","落雷绢大地宽松七分裤"]
 ]) {
   assert.equal(officialById.get(id), zh, '国服物品表 ID ' + id);
 }
@@ -256,6 +271,14 @@ for (const [en, zh] of [
   ['Oversized Narumi Neotunic', '大码鸣海文化衫'],
   ['Oversized Picot Neotunic', '大码皮科特文化衫'],
   ['Oversized Ulala Neotunic', '大码乌拉拉文化衫'],
+  ['Gargantuaskin Jacket of Striking', '卡冈图亚革强袭短衣'],
+  ['Gargantuaskin Trousers of Striking', '卡冈图亚革强袭软甲裤'],
+  ['Thunderyards Silk Tabard of Aiming', '落雷绢精准罩衣'],
+  ['Thunderyards Silk Trousers of Aiming', '落雷绢精准软甲裤'],
+  ['Thunderyards Silk Tabard of Scouting', '落雷绢游击罩衣'],
+  ['Thunderyards Silk Trousers of Scouting', '落雷绢游击软甲裤'],
+  ['Thunderyards Silk Vest of Gathering', '落雷绢大地坎肩'],
+  ['Thunderyards Silk Culottes of Gathering', '落雷绢大地宽松七分裤'],
 ]) {
   assert.equal(officialRows.get(en), zh, '国服物品表应支持 Gearsets 译名：' + en);
 }
@@ -696,6 +719,8 @@ assert.equal(search('雾迹御敌'), 'Mistwake Fending');
 assert.equal(search('马雅科夫精准'), 'Mayakov Aiming');
 assert.equal(search('希望套装女'), 'Hope [F]', '括号符号不影响匹配');
 assert.equal(search('星际科技巧匠'), 'Star Tech Crafting');
+assert.equal(search('卡冈图亚革强袭'), 'Gargantuaskin Striking');
+assert.equal(search('落雷绢大地'), 'Thunderyards Gathering');
 assert.equal(search('装束'), null, '不同套装无公共英文片段时不随意选一个');
 assert.equal(search('普利修治愈'), null, '不能补出不存在的职能变体');
 assert.equal(search('幻境意象御敌裤'), null, '不能吞掉额外无关关键词');
@@ -708,6 +733,8 @@ assert.deepEqual(rows.map(r => r.native).slice(0, 3), [
 ]);
 assert.ok(rows.some(r => r.native === 'Mistwake Fending'));
 assert.ok(rows.some(r => r.native === "War Cloud's Fending"));
+assert.ok(api.suggestECGearsetsByZh('卡冈图亚革强袭').some(r => r.native === 'Gargantuaskin Striking'));
+assert.ok(api.suggestECGearsetsByZh('落雷绢大地').some(r => r.native === 'Thunderyards Gathering'));
 assert.ok(!api.suggestECGearsetsByZh('治愈').some(r => r.native === "Prishe's Healing"),
   '不展示不存在的职业变体');
 assert.deepEqual(api.suggestECGearsetsByZh('希望套装').map(r => r.native), ['Hope [F]', 'Hope [M]']);

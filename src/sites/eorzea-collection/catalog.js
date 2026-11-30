@@ -30,6 +30,8 @@ const EC_GEARSET_ROLE_SERIES = new Map([
   ["Cobalt Tungsten", ["Fending","Maiming"]],
   ["Sarcenet", ["Striking","Scouting","Aiming","Casting","Healing"]],
   ["Mountain Linen", ["Striking","Scouting","Aiming","Casting","Healing"]],
+  ["Gargantuaskin", ["Striking"]],
+  ["Thunderyards", ["Aiming","Scouting","Gathering"]],
 ]);
 const EC_GEARSET_SINGLE_SERIES = new Set([
   "Beastmaster's", "Beast Herder's", "Successor's", 'Yozakura', "Zero's Luminary",
@@ -103,6 +105,9 @@ const EC_GEARSET_NAME_EXTRAS = Object.freeze({
   "Cobalt Tungsten": '钴钨', // Official body equipment names: 42167, 42172
   "Sarcenet": '薄绢', // Official body equipment names: 42177, 42187, 42182, 42197, 42192
   "Mountain Linen": '高山亚麻', // Official body equipment names: 42023, 42033, 42028, 42043, 42038
+  // Newly observed two-piece gearsets; verified against official Item names.
+  "Gargantuaskin": '卡冈图亚革', // Items 42485, 42487
+  "Thunderyards": '落雷绢', // Items 42490, 42492, 42495, 42497, 43320, 43322
   'Graffiti Neotunic': '涂鸦新式文化衫套装', // Items 52433–52435
   'Festival Neotunic': '欢庆新式文化衫套装',
   "Aunt Tii's Neotunic": '缇姨塔可饼新式文化衫套装',
@@ -326,7 +331,7 @@ function ecGearsetKnownRows(nameIndex) {
     const zhSeries = ecGearsetSeriesZh(series);
     if (!zhSeries) continue;
     for (const role of roles) {
-      const zhRole = DICT_EC[role];
+      const zhRole = ecGearsetRoleZh(role);
       if (zhRole) rows.push({ native: series + ' ' + role, zh: zhSeries + zhRole + '套装' });
     }
   }
