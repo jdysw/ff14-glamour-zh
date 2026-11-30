@@ -77,7 +77,6 @@ const EC_GEARSET_HOODED_FITS = Object.freeze({
 // 仅用于 EC Gearsets 标题，不混入单件装备译名与通用 UI 词典。
 const EC_GEARSET_NAME_EXTRAS = Object.freeze({
   // EC live Gearsets catalogue, distinct from the same-named earring pages.
-  "Avalanche Leader's": '雪崩领导者套装', // Item 52590
   "Avalanche Brawler's": '雪崩斗手套装', // Item 52589
   "Cosmic Explorer's": '宇宙探索者套装', // Both gender variants 52599/52603
   'Comfy Valentione': '舒心恋人套装', // Item 50715
@@ -402,7 +401,8 @@ function ecGearsetKnownRows(nameIndex) {
     }
   }
   for (const native of EC_GEARSET_SINGLE_SERIES) {
-    const zh = ecGearsetSeriesZh(native);
+    const fallback = DICT_EC['gearset:' + native];
+    const zh = fallback ? (ecGearsetOfficialPackageZh(native, nameIndex) || fallback) : ecGearsetSeriesZh(native);
     if (zh) rows.push({ native, zh });
   }
   const seen = new Set(rows.map(row => row.native));

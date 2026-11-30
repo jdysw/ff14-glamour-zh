@@ -331,63 +331,15 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
 
   // Article source tags are metadata, not item-name fragments. In particular,
   // the Arcadion division must be translated as a unit instead of producing 中量级級.
-  const FC_ARTICLE_SOURCE_LABELS = new Map([
-    ['メインクエ', '主线任务'],
-    ['種族装束', '种族服装'],
-    ['守護天節', '守护天节'],
-    ['クリスマス', '圣诞节'],
-    ['パンデモニウム天獄', '万魔殿 荒天之狱'],
-    ['パンデモニウム煉獄', '万魔殿 炼净之狱'],
-    ['パンデモニウム辺獄零式', '零式万魔殿 边境之狱'],
-    ['希望の園エデン：覚醒編', '伊甸希望乐园 觉醒之章'],
-    ['希望の園エデン：共鳴編', '伊甸希望乐园 共鸣之章'],
-    ['希望の園エデン：再生編', '伊甸希望乐园 再生之章'],
-    ['至天の座アルカディア：ライトヘビー級', '阿卡狄亚登天斗技场 轻量级'],
-    ['至天の座アルカディア：クルーザー級', '阿卡狄亚登天斗技场 中量级'],
-    ['至天の座アルカディア：ヘビー級', '阿卡狄亚登天斗技场 重量级'],
-    ['宝物庫エキサイトロン', '惊奇百宝城'],
-    ['宝物庫 エルピス・ギュムナシオン祭殿', '厄尔庇斯育体宝殿'],
-    ['宝物庫セノーテ・ジャジャグラル', '加加财富天坑'],
-    ['宝の地図G18 宝物庫 ボルト・オネイロン', 'G18藏宝图 巡梦金库'],
-    ['着ぐるみ', '玩偶服'],
-    ['チャイナドレス', '旗袍'],
-    ['シリーズレベル/PvP', '系列等级/PvP'],
-    ['シリーズレベル/PvP/おしゃれ装備', '系列等级/PvP/时装'],
-    ['7.4クラフタースクリップ', '7.4巧手工票'],
-    ['7.4ギャザラースクリップ', '7.4大地工票'],
-    ['7.2クラフタースクリップ', '7.2巧手工票'],
-    ['7.2ギャザラースクリップ', '7.2大地工票'],
-    ['クラフタースクリップ紫貨', '巧手紫票'],
-    ['守護天節2022', '守护天节2022'],
-    ['ヘッドホン装備', '耳机装备'],
-    ['学ラン/制服', '立领校服/制服'],
-    ['牙狼〈GARO〉コラボ', '牙狼〈GARO〉联动'],
-    ['九尾の妖狐', '九尾妖狐'],
-    ['郵便屋さん', '邮差'],
-    ['お姫様', '公主'],
-    ['執事服', '管家服'],
-    ['チマチョゴリ', '朝鲜族传统服装'],
-    ['雪だるま', '雪人'],
-    ['トナカイ着ぐるみ', '驯鹿玩偶服'],
-    ['トナカイ服', '驯鹿服'],
-    ['サスペンダー付きネクタイシャツ', '带背带的领带衬衫'],
-    ['6.0髪飾り', '6.0发饰'],
-    ['エッグハント/着ぐるみ', '彩蛋狩猎/玩偶服'],
-    ['ウサギの着ぐるみ', '兔子玩偶服'],
-    ['フォールガイズコラボ/Fall Guys', '糖豆人联动/Fall Guys'],
-    ['モンハンワイルズ コラボ/MHW', '怪物猎人：荒野联动/MHW'],
-    ['FFタクティクス/FFT', '最终幻想战略版/FFT'],
-  ]);
-
   function fcArticleSourceLabel(original, translated) {
     if (!/^[【〖]FF14[】〗]/u.test(original.trim()) || translated === original) return translated;
     // AF titles end in an outfit name rather than an acquisition-source tag.
     if (/^[【〖]FF14[】〗].{1,24}?AF(?:\d{1,2}|[（(]PvP[）)])/u.test(original.trim())) return translated;
     const source = /(?:各種族での)?見た目・入手方法([【〖])([^】〗]{1,100})([】〗])/u.exec(original);
     if (!source) return translated;
-    const zh = FC_ARTICLE_SOURCE_LABELS.get(source[2]) || lookupDutyName(source[2]);
+    const zh = fcUIValue('article:source:' + source[2]) || lookupDutyName(source[2]);
     if (!zh) return translated;
-    const frame = source[0].startsWith('各種族での') ? '各种族外观·获取方式' : '外观·获取方式';
+    const frame = fcUIValue(source[0].startsWith('各種族での') ? '各種族での見た目・入手方法' : '見た目・入手方法');
     return translated.replace(/(?:各種族での見た目・入手方法|見た目・入手方法|各种族外观·获取方式|外观·获取方式)[【〖][^】〗]{1,100}[】〗]/u,
       () => frame + source[1] + zh + source[3]);
   }
@@ -559,13 +511,6 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
     return text.replace(label, () => zh);
   }
 
-  const FC_ARTICLE_ROLE_LABELS = new Map([
-    ['タンク', '防护职业'], ['竜騎士・リーパー', '龙骑士、钐镰客'],
-    ['モンク・侍', '武僧、武士'], ['忍者', '忍者'],
-    ['レンジ', '远程物理职业'], ['キャスター', '远程魔法职业'],
-    ['ヒーラー', '治疗职业'],
-  ]);
-
   // The NieR catalogue abbreviates set names before the role qualifier.
   // Resolve the same linked detail identity in cards and document.title,
   // never translate the Japanese role suffix as an isolated fragment.
@@ -574,7 +519,7 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
     if (!match) return null;
     const [, marker, native, role, icon] = match;
     const record = FC_VERIFIED_SHORT_SET_PATHS.get(native);
-    const roleZh = FC_ARTICLE_ROLE_LABELS.get(role);
+    const roleZh = fcUIValue('article:role:' + role);
     const target = fcLinkedPath(element);
     if (!record || record.path !== (target === undefined ? path : target) || !roleZh) return null;
     const frame = fcUIValue('各種族での見た目・入手方法');

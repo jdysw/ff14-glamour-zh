@@ -345,8 +345,8 @@ test('EC 子页：资料片筛选、饰品部位、染色预览和玩家标题�
         assert.equal(d.querySelector('[href="/accessories/avalanche-brawlers"]').textContent, '雪崩斗手饰品 代币兑换');
         assert.equal(d.querySelector('[href="/gearset/festival-neotunic"]').textContent, '欢庆新式文化衫套装 商城');
         assert.deepEqual(['leader-set','brawler-set','leader-earring','graffiti-set'].map(id => d.getElementById(id).alt),
-          ['雪崩领导者套装图片','雪崩斗手套装图片','雪崩领导者饰品图片','涂鸦新式文化衫套装图片']);
-        assert.equal(d.querySelector('[href="/gearset/avalanche-leaders"]').textContent, '雪崩领导者套装');
+          ['雪崩领导套装图片','雪崩斗手套装图片','雪崩领导者饰品图片','涂鸦新式文化衫套装图片']);
+        assert.equal(d.querySelector('[href="/gearset/avalanche-leaders"]').textContent, '雪崩领导套装');
         assert.equal(d.querySelector('[href="/gearset/avalanche-brawlers"]').textContent, '雪崩斗手套装');
       });
       withGlobals({ location: new URL('https://ffxiv.eorzeacollection.com/facewear') }, () => {
@@ -562,7 +562,7 @@ test('EC Gearsets H1 拆分后缀：保留原版式并避免套装重复翻译',
     doc.title = "Avalanche Leader's Set | Eorzea Collection";
     withGlobals({ location: { pathname: '/gearset/avalanche-leaders' } }, () => {
       translateECTitle();
-      assert.equal(doc.title, '雪崩领导者套装 | Eorzea Collection');
+      assert.equal(doc.title, '雪崩领导套装 | Eorzea Collection');
     });
     doc.title = "Avalanche Leader's Accessories | Eorzea Collection";
     withGlobals({ location: { pathname: '/accessories/avalanche-leaders' } }, () => {
