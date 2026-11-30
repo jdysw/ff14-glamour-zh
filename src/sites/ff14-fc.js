@@ -62,8 +62,12 @@ export { fcVerifiedSetName, fcStarterOutfitName, fcGaroSetName, collapseFCHomeHe
     return fcNormalizedNames.get(fcNameKey(name)) || null;
   }
 
+  const FC_ITEM_NAME_ALIASES = new Map([
+    ['東方旅芸人草履', '东方旅行艺人皮鞋'], // Item 40455; old shop label "Far Eastern Performer's Zori"
+    ['アークエンジェル・スレイヤーバイザー', '方舟天使制敌护面'], // Item 44519; renamed from Visor to Face Guard
+  ]);
   function fcItemName(name) {
-    return lookupJp2Zh(name) || fcNormalizedItem(name);
+    return FC_ITEM_NAME_ALIASES.get(name) || lookupJp2Zh(name) || fcNormalizedItem(name);
   }
 
   // Mirapri Life 的 GARO 整套装备标题省略「の装束」，例如「魔戒法師・陽」。
