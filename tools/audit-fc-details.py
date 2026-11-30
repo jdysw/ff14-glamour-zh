@@ -27,10 +27,17 @@ ENDS = ("染色クリックで切替", "種族クリックで切替")
 PATH = re.compile(r"/equipment/[^/?#]+/")
 PLACEHOLDER = re.compile(r"[-ー―─－—–・\s]+")
 SUFFIX = re.compile(r"(?:套装|装束|组合)$")
+OFFICIAL_ITEM_NAME_ALIASES = {
+    # Old site/shop labels -> current official Item names.
+    "東方旅芸人草履": "東方旅芸人革靴",  # Item 40455
+    "アークエンジェル・スレイヤーバイザー": "アークエンジェル・スレイヤーフェイスガード",  # Item 44519
+}
 
 
 def normalized(value):
-    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value))
+    # Match fcNameKey(): the live site and official Item data differ only by
+    # the extra middle dot in two Skydeep thighboot labels.
+    return re.sub(r"[\s・]+", "", unicodedata.normalize("NFKC", value))
 
 
 class DetailParser(HTMLParser):
@@ -101,7 +108,15 @@ def load_items(source):
 
 
 def compare_members(row, labels, by_ja):
-    members = [{"native": label, "items": by_ja.get(normalized(label), [])} for label in labels]
+    members = []
+    for label in labels:
+        official_name = OFFICIAL_ITEM_NAME_ALIASES.get(label, label)
+        members.append({
+            "native": label,
+            "officialNameAlias": official_name if official_name != label else None,
+            "matchType": "official-name-alias" if official_name != label else "exact-or-normalized",
+            "items": by_ja.get(normalized(official_name), []),
+        })
     names = [set(item["zh"] for item in member["items"]) for member in members]
     name = row["translated"]["catalogueZh"]
     stem = SUFFIX.sub("", name)
