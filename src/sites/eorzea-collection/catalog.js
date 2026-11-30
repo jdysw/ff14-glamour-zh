@@ -37,6 +37,10 @@ const EC_GEARSET_ROLE_SERIES = new Map([
   ["Lunar Envoy", EC_GEARSET_ROLES],
   ["Chondrite", ["Maiming"]],
   ["Ophiotauroskin", ["Aiming", "Casting", "Healing", "Scouting"]],
+  ["Darkhempen", ["Casting", "Crafting", "Gathering", "Healing"]],
+  ["Gajaskin", ["Aiming", "Fending", "Maiming", "Scouting", "Striking"]],
+  ["Imperial", ["Aiming", "Casting", "Fending", "Healing"]],
+  ["Snow Linen", ["Casting"]],
 ]);
 const EC_GEARSET_SINGLE_SERIES = new Set([
   "Beastmaster's", "Beast Herder's", "Successor's", 'Yozakura', "Zero's Luminary",
@@ -47,6 +51,11 @@ const EC_GEARSET_SINGLE_SERIES = new Set([
   "Isle Farmhand's (Cutoffs)", "Isle Farmhand's (Widebottoms)",
   "Makai Harbinger's", "Makai Harrower's", "Makai Vanbreaker's", "Makai Vanguard's",
   "Virtu Aoido's",
+  "Bookwyrm's", "Harvester's", "Muzhik", "Therapeutes's",
+  "Manganese Behemoth King", "Manganese Behemoth Queen",
+  "Kumbhiraskin Rising Dragon", "Kumbhiraskin Falling Dragon",
+  "Scarlet Black Griffin", "Scarlet White Griffin", "Scarlet Last Unicorn",
+  "Viera Male",
   "Avalanche Leader's", "Avalanche Brawler's",
   "Cosmic Explorer's", 'Comfy Valentione', 'Cozy Valentione', 'Powersuit', 'Legend',
   "Cosmosuit", "Noct", "Astrum", "Gloam", "Auroral", "Evenstar", "Daystar",
@@ -142,6 +151,23 @@ const EC_GEARSET_NAME_EXTRAS = Object.freeze({
   "Makai Vanbreaker's": '魔戒军师装束·阴', // Item 50503
   "Makai Vanguard's": '魔戒军师装束·阳', // Item 50502
   "Virtu Aoido's": '美德叙诗套装', // EC spelling; official Item 45448 is Virtu Aoidos' Attire
+  // Page 21-24 gearsets cross-checked against the official Item table.
+  "Darkhempen": '黑麻', // Items 34126-34133, 35404-35412
+  "Gajaskin": '伽迦象革', // Items 34101-34124
+  "Imperial": '帝国', // Official Attire packages 51568-51574
+  "Snow Linen": '雪亚麻', // Items 34431, 34433
+  "Bookwyrm's": '书龙套装', // Items 36015-36019
+  "Harvester's": '丰耕套装', // Items 36644-36648
+  "Muzhik": '勇耕套装', // Items 36020-36024
+  "Therapeutes's": '疗救套装', // Items 36650-36654
+  "Manganese Behemoth King": '锰钢贝希摩斯王套装', // Items 34550-34554
+  "Manganese Behemoth Queen": '锰钢贝希摩斯女王套装', // Items 34555-34559
+  "Kumbhiraskin Rising Dragon": '金毗罗鳄革升龙套装', // Items 34560-34564
+  "Kumbhiraskin Falling Dragon": '金毗罗鳄革堕龙套装', // Items 34570-34574
+  "Scarlet Black Griffin": '绛红草布黑狮鹫套装', // Items 34580-34584
+  "Scarlet White Griffin": '绛红草布白狮鹫套装', // Items 34575-34579
+  "Scarlet Last Unicorn": '绛红草布最后的独角兽套装', // Items 34565-34569
+  "Viera Male": '维埃拉男性套装', // Items 33943-33946
   // Additional titles recovered from the historical EC catalogue replay.
   'Loboskin': '银狼革', // Items 43290, 43291, 43293; Gathering family
   'Snow Cotton': '雪木棉', // Items 43285, 43287, 43289; Crafting family
@@ -204,6 +230,12 @@ const EC_SINGLE_ITEM_GEARSETS = new Map([
   ["Little Lady's Crown", '公主迷你王冠'], // Item 35857
   ['Street (Jacket)', '街头外套'], // Item 36831
   ['Street (Top)', '街头上装'], // Item 36827
+  ['Excite-I-Mask', '惊奇眼罩'], // Item 35859
+  ['Migratory Plume', '候鸟羽饰'], // Item 35858
+  ['Northsea Coat', '北洋外套'], // Item 35851
+  ['Red Ribbon', '红缎带'], // Item 35862
+  ['Sharlayan Diadema', '萨雷安叶冠'], // Item 35860
+  ['Thavnairian Ribbon', '萨维奈缎带'], // Item 35861
   ["Glossy Winner's", '闪亮胜者王冠'], // Item 41796
   ["Matte Winner's", '哑光胜者王冠'], // Item 41564
   ['Island Leaf', '海岛树叶头饰'], // Item 41585
@@ -390,7 +422,7 @@ function ecGearsetHoodedVariantRows(nameIndex) {
   return rows;
 }
 
-function ecGearsetKnownRows(nameIndex) {
+function ecGearsetRoleRows() {
   const rows = [];
   for (const [series, roles] of EC_GEARSET_ROLE_SERIES) {
     const zhSeries = ecGearsetSeriesZh(series);
@@ -400,28 +432,44 @@ function ecGearsetKnownRows(nameIndex) {
       if (zhRole) rows.push({ native: series + ' ' + role, zh: zhSeries + zhRole + '套装' });
     }
   }
+  return rows;
+}
+
+function ecGearsetSingleSeriesRows(nameIndex) {
+  const rows = [];
   for (const native of EC_GEARSET_SINGLE_SERIES) {
     const fallback = DICT_EC['gearset:' + native];
     const zh = fallback ? (ecGearsetOfficialPackageZh(native, nameIndex) || fallback) : ecGearsetSeriesZh(native);
     if (zh) rows.push({ native, zh });
   }
-  const seen = new Set(rows.map(row => row.native));
-  // Only the newly audited catalogue singletons need explicit search rows.
-  // Indexing every single-item title here introduces ambiguous prefixes such as
-  // "Oversized" and regresses the existing shared-fit search behavior.
+  return rows;
+}
+
+function ecGearsetSearchSingletonRows(seen) {
+  const rows = [];
+  // Index only observed single-item titles; generic fit prefixes are ambiguous.
   for (const native of [
     "Glossy Winner's", "Matte Winner's", "Island Leaf", "Minmisle", "Leafman Head",
     'Golden Tora Kabuto', 'Silver Tora Kabuto', "Little Lady's Crown",
-    'Street (Jacket)', 'Street (Top)',
+    'Street (Jacket)', 'Street (Top)', 'Excite-I-Mask', 'Migratory Plume',
+    'Northsea Coat', 'Red Ribbon', 'Sharlayan Diadema', 'Thavnairian Ribbon',
   ]) {
     const zh = EC_SINGLE_ITEM_GEARSETS.get(native);
-    if (zh && !seen.has(native)) {
-      rows.push({ native, zh });
-      seen.add(native);
-    }
+    if (!zh || seen.has(native)) continue;
+    rows.push({ native, zh });
+    seen.add(native);
   }
+  return rows;
+}
+
+function ecGearsetKnownRows(nameIndex) {
+  const rows = [...ecGearsetRoleRows(), ...ecGearsetSingleSeriesRows(nameIndex)];
+  const seen = new Set(rows.map(row => row.native));
+  rows.push(...ecGearsetSearchSingletonRows(seen));
   for (const row of ecGearsetHoodedVariantRows(nameIndex)) {
-    if (!seen.has(row.native)) rows.push(row);
+    if (seen.has(row.native)) continue;
+    rows.push(row);
+    seen.add(row.native);
   }
   return rows;
 }
