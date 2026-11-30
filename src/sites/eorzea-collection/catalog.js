@@ -33,6 +33,7 @@ const EC_GEARSET_ROLE_SERIES = new Map([
 ]);
 const EC_GEARSET_SINGLE_SERIES = new Set([
   "Beastmaster's", "Beast Herder's", "Successor's", 'Yozakura', "Zero's Luminary",
+  'Coronal', "Lord's", 'Onion',
   "Avalanche Leader's", "Avalanche Brawler's",
   "Cosmic Explorer's", 'Comfy Valentione', 'Cozy Valentione', 'Powersuit', 'Legend',
   "Cosmosuit", "Noct", "Astrum", "Gloam", "Auroral", "Evenstar", "Daystar",
@@ -66,6 +67,10 @@ const EC_GEARSET_NAME_EXTRAS = Object.freeze({
   'Powersuit': '宇宙动力服套装', // Two pieces 50301/50302
   'Legend': '神话传令官套装', // Items 50252-50256
   // EC detail equipment lists cross-checked against official Item names.
+  // These three observed pages have multiple items sharing the same official Chinese stem.
+  'Coronal': '盛花套装', // Items 7534, 7536
+  "Lord's": '领主套装', // Items 6704, 6709, 6715, 6721, 6727
+  'Onion': '洋葱套装', // Items 2956, 3272, 3738, 3513, 3957
   // Titles without a formal package use descriptive equipment-family names.
   "Cosmosuit": '宇航服套装', // Item 48744
   "Noct": '宵光套装', // Item 7294
@@ -127,10 +132,13 @@ const EC_GEARSET_NAME_EXTRAS = Object.freeze({
   'Star Tech Crafting': '星际科技巧匠套装',
   'Star Tech Gathering': '星际科技大地套装',
 });
-// EC labels every /gearset page "Set", but these verified pages each
-// link to just one official item (FFXIV item IDs 50285–50290 and 50848–50851).
-// Use the item's official name even when EC drops its fit from the title.
+// EC labels every /gearset page "Set", but some verified pages link to only
+// one official item. Use that item's official name without a fabricated set suffix.
 const EC_SINGLE_ITEM_GEARSETS = new Map([
+  ['Cloche', '花草帽'], // Item 7543
+  ['Goblin', '哥布林兜帽'], // Item 7545
+  ['Pelubill', '佩鲁佩鲁突骑帽'], // Item 44957
+  ['Spriggan Cap', '魔石精兜帽'], // Item 7544
   ['Blooming Eyeglasses', '彩花装饰眼镜'],
   ['Chicken Eyeglasses', '彩蛋小鸡眼镜'],
   ['Painted Eggy Eyeglasses', '装饰彩蛋眼镜'],
