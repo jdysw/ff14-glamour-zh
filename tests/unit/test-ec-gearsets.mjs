@@ -121,6 +121,13 @@ for (const [native, zh] of [
 ]) {
   assert.equal(tr(native), zh, native + ' 使用官方单件物品名称');
   assert.equal(tr(native + ' Set'), zh, native + ' 不添加虚构的套装后缀');
+}
+for (const [native, zh] of [
+  ["Glossy Winner's", '闪亮胜者王冠'],
+  ["Matte Winner's", '哑光胜者王冠'],
+  ['Island Leaf', '海岛树叶头饰'],
+  ['Minmisle', '海岛迷你礼帽'],
+]) {
   assert.ok(api.suggestECGearsetsByZh(zh).some(row => row.native === native),
     native + ' 单件装备也应可通过中文检索');
 }
