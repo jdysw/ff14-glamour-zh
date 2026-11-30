@@ -214,6 +214,9 @@ function replay(row, doc) {
     const thumbnail = doc.createElement('img');
     thumbnail.alt = row.articleTitle;
     rec.parentElement.append(thumbnail);
+    // Article thumbnails resolve short outfit aliases against their own
+    // linked equipment path. Set that context before invoking IMG dispatch.
+    if (row.path) globalThis.location = new globalThis.URL(row.path,'https://ff14-fc.com');
     _procFCNode(thumbnail);
     articleImage = thumbnail.alt;
   }
