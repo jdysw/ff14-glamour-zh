@@ -109,6 +109,25 @@ assert.equal(tr("Avalanche Brawler's"), '雪崩斗手套装');
 assert.equal(api.ecAccessoryDisplayName("Avalanche Leader's"), '雪崩领导者饰品');
 // An EC Gearset with one item must not gain the same suffix as a real pack.
 assert.equal(tr('Blooming Eyeglasses Set'), '彩花装饰眼镜');
+for (const [native, zh] of [
+  ['Cloche', '花草帽'],
+  ['Goblin', '哥布林兜帽'],
+  ['Pelubill', '佩鲁佩鲁突骑帽'],
+  ['Spriggan Cap', '魔石精兜帽'],
+]) {
+  assert.equal(tr(native), zh, native + ' 使用官方单件物品名称');
+  assert.equal(tr(native + ' Set'), zh, native + ' 不添加虚构的套装后缀');
+}
+for (const [native, zh] of [
+  ['Coronal', '盛花套装'],
+  ["Lord's", '领主套装'],
+  ['Onion', '洋葱套装'],
+]) {
+  assert.equal(tr(native), zh, native + ' 依据多件装备的官方名称前缀翻译');
+  assert.equal(tr(native + ' Set'), zh, native + ' 不重复添加套装后缀');
+  assert.ok(api.suggestECGearsetsByZh(zh).some(row => row.native === native),
+    native + ' 应可通过中文套装名检索');
+}
 assert.equal(tr('Chicken Eyeglasses Seasonal Event Gear'), '彩蛋小鸡眼镜 季节活动装备');
 assert.equal(tr('Masha Neotunic'), '大码马夏文化衫');
 for (const [title, zh] of [["Cosmic Explorer's","宇宙探索者套装"],["Comfy Valentione","舒心恋人套装"],["Cozy Valentione","温暖恋人套装"],["Powersuit","宇宙动力服套装"],["Narumi Neotunic","大码鸣海文化衫"],["Picot Neotunic","大码皮科特文化衫"],["Ulala Neotunic","大码乌拉拉文化衫"]]) {
@@ -191,7 +210,19 @@ const officialById = new Map(fs.readFileSync(path.join(root, 'data/source/ff14-i
   const fields = line.split('\t');
   return [fields[0], fields[1]];
 }));
-for (const [id, zh] of [["47212","红色大季花花环"],["47213","蓝色大季花花环"],["47214","黄色大季花花环"],["47215","绿色大季花花环"],["47216","橙色大季花花环"],["47217","紫色大季花花环"],["47218","白色大季花花环"],["47219","黑色大季花花环"],["47222","混色大季花花环"],["50252","神话传令官战冠"],["50253","神话传令官长衣"],["50254","神话传令官护腕"],["50255","神话传令官腰布裙"],["50256","神话传令官战靴"]]) {
+for (const [id, zh] of [
+  ["47212","红色大季花花环"],["47213","蓝色大季花花环"],["47214","黄色大季花花环"],
+  ["47215","绿色大季花花环"],["47216","橙色大季花花环"],["47217","紫色大季花花环"],
+  ["47218","白色大季花花环"],["47219","黑色大季花花环"],["47222","混色大季花花环"],
+  ["50252","神话传令官战冠"],["50253","神话传令官长衣"],["50254","神话传令官护腕"],
+  ["50255","神话传令官腰布裙"],["50256","神话传令官战靴"],
+  ["7543","花草帽"],["7544","魔石精兜帽"],["7545","哥布林兜帽"],["44957","佩鲁佩鲁突骑帽"],
+  ["7534","盛花草帽"],["7536","盛花腕带"],
+  ["6704","领主头盔"],["6709","领主胸甲"],["6715","领主软甲裤"],
+  ["6721","领主手铠"],["6727","领主铠靴"],
+  ["2956","洋葱面具"],["3272","洋葱之铠"],["3738","洋葱手铠"],
+  ["3513","洋葱垮裤"],["3957","洋葱长靴"]
+]) {
   assert.equal(officialById.get(id), zh, '国服物品表 ID ' + id);
 }
 for (const [id, expected] of [["48744","宇航服套装"],["7294","宵光头冠"],["7304","星光盔帽"],["7310","暮光兜帽"],["7320","曙光兜帽"],["7340","昏光魔术帽"],["7330","晨光头冠"],["7481","钨钢重胸甲"],["7505","羊绒治愈长袍"],["7444","保护者开面盔"],["7462","狩猎者面具"],["7474","魔术师法帽"],["31457","庄园衬衫"],["31463","庄园短袍"],["48998","亩鼠米卡文化衫"],["48997","仙人刺文化衫"],["48996","陆行鸟文化衫"],["48995","莫古力文化衫"],["48994","纯色文化衫"],["31418","萨雷安神童装"]]) {
@@ -718,6 +749,9 @@ try {
   for (const [native, expected] of [
     ['Festival Neotunic ', '欢庆新式文化衫'],
     ['Ceremonial Scouting', '仪仗游击'],
+    ['Coronal', '盛花'],
+    ["Lord's", '领主'],
+    ['Onion', '洋葱'],
     ['Phantom Vision Fending', '幻境意象御敌'],
     ['Hempen Viera Male', '维埃拉族男性贴身衣'],
     ["Fallen's", '堕落'],
@@ -730,6 +764,21 @@ try {
     api.translateECGearsetNames();
     assert.equal(node.nodes.map(x => x.nodeValue).join(''), expected + '套装',
       native + ' 再次扫描保持幂等');
+  }
+  for (const [native, expected] of [
+    ['Cloche', '花草帽'],
+    ['Goblin', '哥布林兜帽'],
+    ['Pelubill', '佩鲁佩鲁突骑帽'],
+    ['Spriggan Cap', '魔石精兜帽'],
+  ]) {
+    const node = splitTitle(native);
+    scope.headings = [node];
+    api.translateECGearsetNames();
+    assert.equal(node.nodes.map(x => x.nodeValue).join(''), expected,
+      native + ' 单件详情页不显示 Set 后缀');
+    api.translateECGearsetNames();
+    assert.equal(node.nodes.map(x => x.nodeValue).join(''), expected,
+      native + ' 单件详情页重复扫描保持幂等');
   }
   const hoodedH1 = splitTitle('Form-fitting Plain Hooded');
   scope.headings = [hoodedH1];
