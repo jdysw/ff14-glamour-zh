@@ -356,8 +356,12 @@ function ecGearsetKnownRows(nameIndex) {
     if (zh) rows.push({ native, zh });
   }
   const seen = new Set(rows.map(row => row.native));
-  for (const [native, zh] of EC_SINGLE_ITEM_GEARSETS) {
-    if (!seen.has(native)) {
+  // Only the newly audited catalogue singletons need explicit search rows.
+  // Indexing every single-item title here introduces ambiguous prefixes such as
+  // "Oversized" and regresses the existing shared-fit search behavior.
+  for (const native of ["Glossy Winner's", "Matte Winner's", "Island Leaf", "Minmisle"]) {
+    const zh = EC_SINGLE_ITEM_GEARSETS.get(native);
+    if (zh && !seen.has(native)) {
       rows.push({ native, zh });
       seen.add(native);
     }
