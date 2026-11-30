@@ -35,10 +35,18 @@ const EC_GEARSET_ROLE_SERIES = new Map([
   ["Loboskin", ["Gathering"]],
   ["Snow Cotton", ["Crafting"]],
   ["Lunar Envoy", EC_GEARSET_ROLES],
+  ["Chondrite", ["Maiming"]],
+  ["Ophiotauroskin", ["Aiming", "Casting", "Healing", "Scouting"]],
 ]);
 const EC_GEARSET_SINGLE_SERIES = new Set([
   "Beastmaster's", "Beast Herder's", "Successor's", 'Yozakura', "Zero's Luminary",
   'Coronal', "Lord's", 'Onion',
+  "Classical Dimachaerius's", "Classical Eques's", "Classical Hoplomachus's",
+  "Classical Medicus's", "Classical Sagittarius's", "Classical Secutor's", "Classical Signifer's",
+  "Isle Explorer's (Culottes)", "Isle Explorer's (Trousers)",
+  "Isle Farmhand's (Cutoffs)", "Isle Farmhand's (Widebottoms)",
+  "Makai Harbinger's", "Makai Harrower's", "Makai Vanbreaker's", "Makai Vanguard's",
+  "Virtu Aoido's",
   "Avalanche Leader's", "Avalanche Brawler's",
   "Cosmic Explorer's", 'Comfy Valentione', 'Cozy Valentione', 'Powersuit', 'Legend',
   "Cosmosuit", "Noct", "Astrum", "Gloam", "Auroral", "Evenstar", "Daystar",
@@ -116,6 +124,25 @@ const EC_GEARSET_NAME_EXTRAS = Object.freeze({
   // Newly observed two-piece gearsets; verified against official Item names.
   "Gargantuaskin": '卡冈图亚革', // Items 42485, 42487
   "Thunderyards": '落雷绢', // Items 42490, 42492, 42495, 42497, 43320, 43322
+  // Gearset titles verified against the official Chinese Item names in Ixion.
+  "Chondrite": '球粒陨石', // Item 34706, 34707
+  "Ophiotauroskin": '蛇牛革', // Items 34716, 34719, 34721, 34726, 34729, 34731, 34734
+  "Classical Dimachaerius's": '古典风格双剑斗士套装', // Items 35060–35064
+  "Classical Eques's": '古典风格骑士套装', // Items 35045–35049
+  "Classical Hoplomachus's": '古典风格剑斗士套装', // Items 35040–35044
+  "Classical Medicus's": '古典风格医护兵套装', // Items 35065–35069
+  "Classical Sagittarius's": '古典风格弓斗士套装', // Items 35055–35059
+  "Classical Secutor's": '古典风格拳斗士套装', // Items 35050–35054
+  "Classical Signifer's": '古典风格旗手套装', // Items 35070–35074
+  "Isle Explorer's (Culottes)": '海岛探险者及膝裤组合', // Item 45482
+  "Isle Explorer's (Trousers)": '海岛探险者软甲裤组合', // Item 45481
+  "Isle Farmhand's (Cutoffs)": '海岛农场磨边短裤组合', // Item 45480
+  "Isle Farmhand's (Widebottoms)": '海岛农场宽松裤组合', // Item 45479
+  "Makai Harbinger's": '魔戒斗师·刃装束·阳', // Item 50504
+  "Makai Harrower's": '魔戒斗师·刃装束·阴', // Item 50505
+  "Makai Vanbreaker's": '魔戒军师装束·阴', // Item 50503
+  "Makai Vanguard's": '魔戒军师装束·阳', // Item 50502
+  "Virtu Aoido's": '美德叙诗套装', // EC spelling; official Item 45448 is Virtu Aoidos' Attire
   // Additional titles recovered from the historical EC catalogue replay.
   'Loboskin': '银狼革', // Items 43290, 43291, 43293; Gathering family
   'Snow Cotton': '雪木棉', // Items 43285, 43287, 43289; Crafting family
@@ -173,6 +200,11 @@ const EC_SINGLE_ITEM_GEARSETS = new Map([
   ['Goblin', '哥布林兜帽'], // Item 7545
   ['Pelubill', '佩鲁佩鲁突骑帽'], // Item 44957
   ['Spriggan Cap', '魔石精兜帽'], // Item 7544
+  ['Golden Tora Kabuto', '金漆猛虎武士盔'], // Item 32804
+  ['Silver Tora Kabuto', '银漆猛虎武士盔'], // Item 32805
+  ["Little Lady's Crown", '公主迷你王冠'], // Item 35857
+  ['Street (Jacket)', '街头外套'], // Item 36831
+  ['Street (Top)', '街头上装'], // Item 36827
   ["Glossy Winner's", '闪亮胜者王冠'], // Item 41796
   ["Matte Winner's", '哑光胜者王冠'], // Item 41564
   ['Island Leaf', '海岛树叶头饰'], // Item 41585
@@ -377,7 +409,11 @@ function ecGearsetKnownRows(nameIndex) {
   // Only the newly audited catalogue singletons need explicit search rows.
   // Indexing every single-item title here introduces ambiguous prefixes such as
   // "Oversized" and regresses the existing shared-fit search behavior.
-  for (const native of ["Glossy Winner's", "Matte Winner's", "Island Leaf", "Minmisle", "Leafman Head"]) {
+  for (const native of [
+    "Glossy Winner's", "Matte Winner's", "Island Leaf", "Minmisle", "Leafman Head",
+    'Golden Tora Kabuto', 'Silver Tora Kabuto', "Little Lady's Crown",
+    'Street (Jacket)', 'Street (Top)',
+  ]) {
     const zh = EC_SINGLE_ITEM_GEARSETS.get(native);
     if (zh && !seen.has(native)) {
       rows.push({ native, zh });
