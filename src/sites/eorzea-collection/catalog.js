@@ -380,8 +380,12 @@ function ecGearsetAppendInferredRows(rows, nameIndex) {
   const knownZh = new Set(rows.map(row => row.zh));
   const derived = [
     ...inferECGearsetsFromItems(nameIndex).filter(row => !knownZh.has(row.zh)),
-    ...ecGearsetOfficialVariantRows(nameIndex),
-    ...ecGearsetOfficialOutfitRows(nameIndex),
+    // An explicit EC title is the canonical search target when the official
+    // Item table also exposes the same outfit under a package-name spelling.
+    // Avoid duplicate candidates such as "Woodland Warden (Breeches)" and
+    // "Woodland Warden's (Breeches)" for the same Chinese outfit.
+    ...ecGearsetOfficialVariantRows(nameIndex).filter(row => !knownZh.has(row.zh)),
+    ...ecGearsetOfficialOutfitRows(nameIndex).filter(row => !knownZh.has(row.zh)),
   ];
   for (const row of derived) {
     if (seen.has(row.native)) continue;
