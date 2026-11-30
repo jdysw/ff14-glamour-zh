@@ -1028,6 +1028,10 @@ test('FF14-FC 套装整名、文章标题与单件装备边界', () => {
     cacheReset('derived');
     assert.equal(fcGaroSetName('魔戒法師・陽'), '魔戒法师装束·阳');
     assert.equal(fcGaroSetName('魔戒異教・陽'), null);
+    assert.equal(trFC('東方旅芸人草履'), '东方旅行艺人皮鞋',
+      '旧商店名称应映射到当前官方 Item 40455');
+    assert.equal(trFC('アークエンジェル・スレイヤーバイザー'), '方舟天使制敌护面',
+      '7.1 旧名应映射到当前官方 Item 44519');
     assert.ok(trFC('〖FF14〗ファントムヴィジョン・ディフェンダー装備👗各種族での見た目・入手方法')
       .startsWith('〖FF14〗幻境意象御敌套装'));
     assert.equal(trFC('ファントムヴィジョン・ディフェンダー'), '幻境意象御敌');
