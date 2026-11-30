@@ -118,6 +118,7 @@ for (const [native, zh] of [
   ["Matte Winner's", '哑光胜者王冠'],
   ['Island Leaf', '海岛树叶头饰'],
   ['Minmisle', '海岛迷你礼帽'],
+  ['Leafman Head', '草人头'],
 ]) {
   assert.equal(tr(native), zh, native + ' 使用官方单件物品名称');
   assert.equal(tr(native + ' Set'), zh, native + ' 不添加虚构的套装后缀');
@@ -127,6 +128,7 @@ for (const [native, zh] of [
   ["Matte Winner's", '哑光胜者王冠'],
   ['Island Leaf', '海岛树叶头饰'],
   ['Minmisle', '海岛迷你礼帽'],
+  ['Leafman Head', '草人头'],
 ]) {
   assert.ok(api.suggestECGearsetsByZh(zh).some(row => row.native === native),
     native + ' 单件装备也应可通过中文检索');
@@ -166,6 +168,17 @@ for (const [native, zh] of [
 }
 assert.equal(tr('Gargantuaskin Fending'), null, '不虚构未观察的卡冈图亚革职能');
 assert.equal(tr('Thunderyards Fending'), null, '不虚构未观察的落雷绢职能');
+for (const [role, zhRole] of Object.entries({
+  Fending: '御敌', Maiming: '制敌', Striking: '强袭', Scouting: '游击',
+  Aiming: '精准', Casting: '咏咒', Healing: '治愈',
+})) {
+  const native = 'Lunar Envoy ' + role;
+  const zh = '月使' + zhRole + '套装';
+  assert.equal(tr(native), zh, native + ' 按官方物品前缀与职能翻译');
+  assert.equal(tr(native + ' Set'), zh, native + ' 不重复添加套装后缀');
+  assert.ok(api.suggestECGearsetsByZh(zh).some(row => row.native === native),
+    native + ' 应可通过中文套装名检索');
+}
 for (const [native, zh] of [
   ['Hrothgar Female', '硌狮服装套装【女】'],
   ['Loboskin Gathering', '银狼革大地套装'],
@@ -174,6 +187,17 @@ for (const [native, zh] of [
   ['Snakebite', '蛇咬套装'],
   ['Woodland Warden (Breeches)', '林地守护者马裤装备套装'],
   ['Woodland Warden (Skirt)', '林地守护者短裙装备套装'],
+  ['Artful Afflatus', '灵感巧匠套装'],
+  ["Brand New Alisaie's", '新款阿莉塞服装套装'],
+  ['Cactuar Pajamas', '仙人刺寝室套装'],
+  ['Chocobo Pajamas', '陆行鸟寝室套装'],
+  ['Fat Cat (Halfslops)', '猫小胖五分裤套装'],
+  ['Fat Cat (Shorts)', '猫小胖短裤套装'],
+  ['Natural Afflatus', '灵感大地套装'],
+  ['Plain Pajamas', '朴素寝室套装'],
+  ['Prestige Light', '威望光之套装'],
+  ['Prestige Shadow Fuma', '威望风魔装束·阴'],
+  ['Wake Doctor', '守夜医套装'],
 ]) {
   assert.equal(tr(native), zh, native + ' 应使用已核实的官方装备名称');
   assert.equal(tr(native + ' Set'), zh, native + ' 不重复添加套装后缀');
@@ -278,7 +302,24 @@ for (const [id, zh] of [
   ["43537","旧化的蛇咬装备箱（品级515）"],["43538","旧化的画家装备箱（品级515）"],
   ["41567","林地守护者上装"],["41568","林地守护者指套"],["41569","林地守护者马裤"],
   ["41570","林地守护者长靴"],["41571","林地守护者短裙"],
-  ["45539","林地守护者马裤装备套装"],["45540","林地守护者短裙装备套装"]
+  ["45539","林地守护者马裤装备套装"],["45540","林地守护者短裙装备套装"],
+  ["38688","新款阿莉塞服装套装"],["39629","草人头"],
+  ["39846","灵感巧匠工作帽"],["39847","灵感巧匠工作衫"],["39848","灵感巧匠半指手套"],
+  ["39849","灵感巧匠骑兵裤"],["39850","灵感巧匠工作靴"],
+  ["39851","灵感大地狩猎帽"],["39852","灵感大地外套"],["39853","灵感大地半指手套"],
+  ["39854","灵感大地及膝裤"],["39855","灵感大地矮靴"],
+  ["37951","月使御敌护面"],["37956","月使制敌包头巾"],["37961","月使强袭护面"],
+  ["37966","月使精准护面"],["37971","月使游击包头巾"],["37976","月使治愈发夹"],["37981","月使咏咒发夹"],
+  ["44275","月使御敌装备箱（品级630）"],["44276","月使制敌装备箱（品级630）"],
+  ["44277","月使强袭装备箱（品级630）"],["44278","月使精准装备箱（品级630）"],
+  ["44279","月使游击装备箱（品级630）"],["44280","月使治愈装备箱（品级630）"],["44281","月使咏咒装备箱（品级630）"],
+  ["45484","守夜医套装"],["45486","猫小胖五分裤套装"],["45487","猫小胖短裤套装"],
+  ["45496","威望光之套装"],["45500","威望风魔装束·阴"],
+  ["45518","朴素寝室套装"],["45519","仙人刺寝室套装"],["45520","陆行鸟寝室套装"],
+  ["39260","威望光之王冠"],["39261","威望光之铠甲"],["39262","威望光之手铠"],
+  ["39263","威望光之裤甲"],["39264","威望光之铠靴"],
+  ["39280","威望风魔眼带·阴"],["39281","威望风魔之衣·阴"],["39282","威望风魔手甲·阴"],
+  ["39283","威望风魔之袴·阴"],["39284","威望风魔缠足·阴"]
 ]) {
   assert.equal(officialById.get(id), zh, '国服物品表 ID ' + id);
 }
@@ -355,6 +396,33 @@ for (const [en, zh] of [
   ["Woodland Warden's Skirt", '林地守护者短裙'],
   ["Woodland Warden's Attire (Breeches)", '林地守护者马裤装备套装'],
   ["Woodland Warden's Attire (Skirt)", '林地守护者短裙装备套装'],
+  ["Brand-new Alisaie's Attire", '新款阿莉塞服装套装'],
+  ['Leafman Head', '草人头'],
+  ['Artful Afflatus Work Cap', '灵感巧匠工作帽'],
+  ['Artful Afflatus Work Shirt', '灵感巧匠工作衫'],
+  ['Artful Afflatus Halfgloves', '灵感巧匠半指手套'],
+  ['Artful Afflatus Hose', '灵感巧匠骑兵裤'],
+  ['Artful Afflatus Workboots', '灵感巧匠工作靴'],
+  ["Natural Afflatus Trapper's Hat", '灵感大地狩猎帽'],
+  ['Natural Afflatus Jacket', '灵感大地外套'],
+  ['Natural Afflatus Halfgloves', '灵感大地半指手套'],
+  ['Natural Afflatus Culottes', '灵感大地及膝裤'],
+  ['Natural Afflatus Boots', '灵感大地矮靴'],
+  ["Lunar Envoy's Gear of Fending Coffer (IL 630)", '月使御敌装备箱（品级630）'],
+  ["Lunar Envoy's Gear of Maiming Coffer (IL 630)", '月使制敌装备箱（品级630）'],
+  ["Lunar Envoy's Gear of Striking Coffer (IL 630)", '月使强袭装备箱（品级630）'],
+  ["Lunar Envoy's Gear of Aiming Coffer (IL 630)", '月使精准装备箱（品级630）'],
+  ["Lunar Envoy's Gear of Scouting Coffer (IL 630)", '月使游击装备箱（品级630）'],
+  ["Lunar Envoy's Gear of Healing Coffer (IL 630)", '月使治愈装备箱（品级630）'],
+  ["Lunar Envoy's Gear of Casting Coffer (IL 630)", '月使咏咒装备箱（品级630）'],
+  ["Wake Doctor's Attire", '守夜医套装'],
+  ['Fat Cat Loungewear (Halfslops)', '猫小胖五分裤套装'],
+  ['Fat Cat Loungewear (Shorts)', '猫小胖短裤套装'],
+  ['Prestige Attire of Light', '威望光之套装'],
+  ['Prestige Shadow Fuma Attire', '威望风魔装束·阴'],
+  ['Plain Pajamas', '朴素寝室套装'],
+  ['Cactuar Pajamas', '仙人刺寝室套装'],
+  ['Chocobo Pajamas', '陆行鸟寝室套装'],
 ]) {
   assert.equal(officialRows.get(en), zh, '国服物品表应支持 Gearsets 译名：' + en);
 }
@@ -808,6 +876,19 @@ assert.equal(search('画家套装'), "Painter's");
 assert.equal(search('蛇咬套装'), 'Snakebite');
 assert.equal(search('林地守护者马裤'), 'Woodland Warden (Breeches)');
 assert.equal(search('林地守护者短裙'), 'Woodland Warden (Skirt)');
+assert.equal(search('草人头'), 'Leafman Head');
+assert.equal(search('灵感巧匠'), 'Artful Afflatus');
+assert.equal(search('灵感大地'), 'Natural Afflatus');
+assert.equal(search('新款阿莉塞'), "Brand New Alisaie's");
+assert.equal(search('仙人刺寝室'), 'Cactuar Pajamas');
+assert.equal(search('陆行鸟寝室'), 'Chocobo Pajamas');
+assert.equal(search('猫小胖五分裤'), 'Fat Cat (Halfslops)');
+assert.equal(search('猫小胖短裤'), 'Fat Cat (Shorts)');
+assert.equal(search('朴素寝室'), 'Plain Pajamas');
+assert.equal(search('威望光之'), 'Prestige Light');
+assert.equal(search('威望风魔装束·阴'), 'Prestige Shadow Fuma');
+assert.equal(search('守夜医套装'), 'Wake Doctor');
+assert.equal(search('月使御敌'), 'Lunar Envoy Fending');
 assert.equal(search('装束'), null, '不同套装无公共英文片段时不随意选一个');
 assert.equal(search('普利修治愈'), null, '不能补出不存在的职能变体');
 assert.equal(search('幻境意象御敌裤'), null, '不能吞掉额外无关关键词');

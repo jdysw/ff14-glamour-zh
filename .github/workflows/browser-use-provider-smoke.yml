@@ -14,7 +14,7 @@ permissions:
   actions: read
 jobs:
   ec:
-    if: ${{ github.event.pull_request.number == 80 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'fix/attire-localization-coverage' && github.event.before == '928ede415a1affe0c0b0471f704df99624e00bb6' && github.run_attempt == 1 }}
+    if: ${{ github.event.pull_request.number == 80 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'fix/attire-localization-coverage' && github.event.before == 'dd6b6f1fcf8c3bf971903e0a749574c8621dc261' && github.run_attempt == 1 }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -30,7 +30,7 @@ jobs:
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: ec-cloud-smoke-redacted
-          run-id: '46412647393'
+          run-id: '46418930037'
           github-token: ${{ github.token }}
           path: tests/.cache/ec-resume/
       - name: Retrieve initial redacted catalogue observations
@@ -59,7 +59,7 @@ jobs:
           npm ci
           npm run build
           mkdir -p tests/.cache/ec-cloud-raw
-          node --input-type=module -e "import {SITES} from './tools/coverage-audit/audit.mjs';import {COLLECTOR_JS,AUDIT_READY_JS} from './tools/coverage-audit/coverage-collector.mjs';import {GM_STUB} from './tools/coverage-audit/run-scan.mjs';import {v3CacheEntries} from './tests/helpers/v3-cache.mjs';process.stdout.write(JSON.stringify({mode:'catalog',priorityPages:['https://ffxiv.eorzeacollection.com/gearsets?page=17'],pageInteractions:{'https://ffxiv.eorzeacollection.com/gearsets?page=17':'rarity'},priorityDetails:['https://ffxiv.eorzeacollection.com/gearset/hrothgar-female','https://ffxiv.eorzeacollection.com/gearset/loboskin-gathering','https://ffxiv.eorzeacollection.com/gearset/snow-cotton-crafting','https://ffxiv.eorzeacollection.com/gearset/painters','https://ffxiv.eorzeacollection.com/gearset/snakebite','https://ffxiv.eorzeacollection.com/gearset/woodland-warden','https://ffxiv.eorzeacollection.com/gearset/woodland-warden-skirt'],pages:[...SITES.ec.pages.filter(p=>p.id==='gearsets'||p.id==='glamours'),...['accessories','facewear','fashion-accessories'].map(id=>({id,url:'https://ffxiv.eorzeacollection.com/'+id,type:'list'}))],collector:COLLECTOR_JS,ready:AUDIT_READY_JS,gm:GM_STUB,entries:v3CacheEntries('ec')}))" > tests/.cache/ec-cloud-inputs.json
+          node --input-type=module -e "import {SITES} from './tools/coverage-audit/audit.mjs';import {COLLECTOR_JS,AUDIT_READY_JS} from './tools/coverage-audit/coverage-collector.mjs';import {GM_STUB} from './tools/coverage-audit/run-scan.mjs';import {v3CacheEntries} from './tests/helpers/v3-cache.mjs';process.stdout.write(JSON.stringify({mode:'catalog',priorityPages:['https://ffxiv.eorzeacollection.com/gearsets?page=18'],pageInteractions:{'https://ffxiv.eorzeacollection.com/gearsets?page=18':'rarity'},priorityDetails:['https://ffxiv.eorzeacollection.com/gearset/artful-afflatus','https://ffxiv.eorzeacollection.com/gearset/brand-new-alisaies','https://ffxiv.eorzeacollection.com/gearset/cactuar-pajama','https://ffxiv.eorzeacollection.com/gearset/chocobo-pajama','https://ffxiv.eorzeacollection.com/gearset/fat-cat','https://ffxiv.eorzeacollection.com/gearset/fat-cat-shorts','https://ffxiv.eorzeacollection.com/gearset/leafman-head','https://ffxiv.eorzeacollection.com/gearset/lunar-envoy-aiming','https://ffxiv.eorzeacollection.com/gearset/lunar-envoy-casting','https://ffxiv.eorzeacollection.com/gearset/lunar-envoy-fending'],pages:[...SITES.ec.pages.filter(p=>p.id==='gearsets'||p.id==='glamours'),...['accessories','facewear','fashion-accessories'].map(id=>({id,url:'https://ffxiv.eorzeacollection.com/'+id,type:'list'}))],collector:COLLECTOR_JS,ready:AUDIT_READY_JS,gm:GM_STUB,entries:v3CacheEntries('ec')}))" > tests/.cache/ec-cloud-inputs.json
           node tests/run.mjs test-coverage-audit test-ec-gearsets unit/test-native-ec.test.mjs
           python3 -m py_compile tools/coverage-audit/ec-cloud-smoke.py tools/coverage-audit/ec-catalog-audit.py
           python3 -m pip install 'playwright==1.55.0'

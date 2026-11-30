@@ -180,7 +180,21 @@ def select_filter(page, control):
                 className: typeof child.className === "string" ? child.className : ""
             }))
         })""")
-        trigger.click(timeout=5000)
+        header = trigger.locator(".card-header")
+        if header.count() == 1 and header.is_visible():
+            header_meta = header.evaluate("""(el) => ({
+                tag: el.tagName,
+                className: typeof el.className === "string" ? el.className : "",
+                text: (el.innerText || "").trim().slice(0, 80),
+                role: el.getAttribute("role"),
+                ariaExpanded: el.getAttribute("aria-expanded"),
+                tabindex: el.getAttribute("tabindex")
+            })""")
+            advanced_trigger_meta["header"] = header_meta
+            header.click(timeout=5000)
+        else:
+            advanced_trigger_meta["headerCount"] = header.count()
+            trigger.click(timeout=5000)
         try:
             select.wait_for(state="visible", timeout=10000)
         except PlaywrightTimeout:

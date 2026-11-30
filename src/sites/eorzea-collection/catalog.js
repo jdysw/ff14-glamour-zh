@@ -34,6 +34,7 @@ const EC_GEARSET_ROLE_SERIES = new Map([
   ["Thunderyards", ["Aiming","Scouting","Gathering"]],
   ["Loboskin", ["Gathering"]],
   ["Snow Cotton", ["Crafting"]],
+  ["Lunar Envoy", EC_GEARSET_ROLES],
 ]);
 const EC_GEARSET_SINGLE_SERIES = new Set([
   "Beastmaster's", "Beast Herder's", "Successor's", 'Yozakura', "Zero's Luminary",
@@ -54,6 +55,9 @@ const EC_GEARSET_SINGLE_SERIES = new Set([
   'Alpha Wolf', 'Eagleclaw', 'Star Tech Crafting', 'Star Tech Gathering',
   'Hrothgar Female', "Painter's", 'Snakebite',
   'Woodland Warden (Breeches)', 'Woodland Warden (Skirt)',
+  'Artful Afflatus', "Brand New Alisaie's", 'Cactuar Pajamas', 'Chocobo Pajamas',
+  'Fat Cat (Halfslops)', 'Fat Cat (Shorts)', 'Natural Afflatus',
+  'Plain Pajamas', 'Prestige Light', 'Prestige Shadow Fuma', 'Wake Doctor',
 ]);
 // Only verified EC Hoodie variants; never combine unknown set names or fits.
 const EC_GEARSET_HOODED_BASES = ['Plain Hooded', 'Festival Hooded', 'Succubus Hooded'];
@@ -120,6 +124,19 @@ const EC_GEARSET_NAME_EXTRAS = Object.freeze({
   'Snakebite': '蛇咬套装', // Items 43189–43193; coffer 43537
   'Woodland Warden (Breeches)': '林地守护者马裤装备套装', // Item 45539
   'Woodland Warden (Skirt)': '林地守护者短裙装备套装', // Item 45540
+  // Additional titles recovered from the next historical EC replay batch.
+  'Artful Afflatus': '灵感巧匠套装', // Items 39846–39850
+  "Brand New Alisaie's": '新款阿莉塞服装套装', // Item 38688
+  'Cactuar Pajamas': '仙人刺寝室套装', // Item 45519
+  'Chocobo Pajamas': '陆行鸟寝室套装', // Item 45520
+  'Fat Cat (Halfslops)': '猫小胖五分裤套装', // Item 45486
+  'Fat Cat (Shorts)': '猫小胖短裤套装', // Item 45487
+  'Natural Afflatus': '灵感大地套装', // Items 39851–39855
+  'Plain Pajamas': '朴素寝室套装', // Item 45518
+  'Prestige Light': '威望光之套装', // Item 45496
+  'Prestige Shadow Fuma': '威望风魔装束·阴', // Item 45500
+  'Wake Doctor': '守夜医套装', // Item 45484
+  'Lunar Envoy': '月使', // Role variants: Fending through Healing
   'Graffiti Neotunic': '涂鸦新式文化衫套装', // Items 52433–52435
   'Festival Neotunic': '欢庆新式文化衫套装',
   "Aunt Tii's Neotunic": '缇姨塔可饼新式文化衫套装',
@@ -160,6 +177,7 @@ const EC_SINGLE_ITEM_GEARSETS = new Map([
   ["Matte Winner's", '哑光胜者王冠'], // Item 41564
   ['Island Leaf', '海岛树叶头饰'], // Item 41585
   ['Minmisle', '海岛迷你礼帽'], // Item 41586
+  ['Leafman Head', '草人头'], // Item 39629
   ['Blooming Eyeglasses', '彩花装饰眼镜'],
   ['Chicken Eyeglasses', '彩蛋小鸡眼镜'],
   ['Painted Eggy Eyeglasses', '装饰彩蛋眼镜'],
@@ -359,7 +377,7 @@ function ecGearsetKnownRows(nameIndex) {
   // Only the newly audited catalogue singletons need explicit search rows.
   // Indexing every single-item title here introduces ambiguous prefixes such as
   // "Oversized" and regresses the existing shared-fit search behavior.
-  for (const native of ["Glossy Winner's", "Matte Winner's", "Island Leaf", "Minmisle"]) {
+  for (const native of ["Glossy Winner's", "Matte Winner's", "Island Leaf", "Minmisle", "Leafman Head"]) {
     const zh = EC_SINGLE_ITEM_GEARSETS.get(native);
     if (zh && !seen.has(native)) {
       rows.push({ native, zh });
