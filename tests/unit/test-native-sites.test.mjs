@@ -1638,6 +1638,7 @@ test('装備手帳：保留站内分类入口与正文，仅以确切物品身�
     const hash = '4551a07ab65';
     d.body.innerHTML = `<nav><a href="/vanity-2/"><span>おしゃれ装備</span><svg></svg></a></nav>
       <input value="検索"><h1 id="jinrPostTitle">${jp}</h1><section id="postContent">
+      <span id="beginner-category" class="a--post-category">ビギナー装備</span>
       <h2 class="a--h2rich-maincopy">アイテム情報</h2><p id="author">アイテム情報</p>
       <a id="item" href="${official}${hash}/"><strong>${jp}</strong></a>
       <a id="foreign" href="https://example.test/lodestone/playguide/db/item/${hash}/">${jp}</a>
@@ -1654,6 +1655,7 @@ test('装備手帳：保留站内分类入口与正文，仅以确切物品身�
     assert.equal(d.querySelector('input').value,'検索');
     assert.equal(d.querySelector('#author').textContent,'アイテム情報');
     assert.equal(d.querySelector('h2').textContent,'物品信息');
+    assert.equal(d.querySelector('#beginner-category').textContent,'初学者装备');
     assert.equal(d.querySelector('h1').textContent,zh);
     assert.equal(d.querySelector('#item strong').textContent,zh);
     assert.equal(d.querySelector('#item').href,official+hash+'/','仅名字命中时保留原站物品链接');
