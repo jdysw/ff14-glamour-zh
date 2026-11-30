@@ -21,11 +21,11 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          fetch-depth: 2
+          fetch-depth: 0
       - name: Avoid refetching the full external catalogue on unrelated updates
         id: scope
         run: |
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || git diff-tree --no-commit-id --name-only -r HEAD | grep -Fxq -e tools/audit-fc-details.py -e .github/workflows/fc-detail-audit.yml -e src/sites/ff14-fc.js -e data/dictionaries/dict-fc.json -e tools/audit-fc-series.mjs; then
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || git diff --name-only "${{ github.event.pull_request.base.sha }}...HEAD" | grep -Fxq -e tools/audit-fc-details.py -e .github/workflows/fc-detail-audit.yml -e src/sites/ff14-fc.js -e data/dictionaries/dict-fc.json -e tools/audit-fc-series.mjs; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
