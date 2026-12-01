@@ -247,7 +247,8 @@ export { EC_SKIP_SEL, PATTERNS_EC, bindECPieceTiles, bindECResetFilters, startEC
     if (next !== raw) {
       // Keep the original for diagnostics, not as an untranslated English hover tooltip.
       if (p?.dataset && !p.hasAttribute?.('title')) p.dataset.zhixiaSourceText = raw.trim();
-      node.nodeValue = next;
+      node.nodeValue = next.endsWith('， ') && p?.matches?.('.b-text-box-text') && node.nextSibling?.nodeName === 'I'
+        ? next.trimEnd() : next;
     }
   }
 
@@ -500,6 +501,21 @@ export { EC_SKIP_SEL, PATTERNS_EC, bindECPieceTiles, bindECResetFilters, startEC
       // Keep the native distinction between the styled and unstyled parts.
       bold.textContent = localizedLead;
       tail.nodeValue = localizedSuffix;
+    }
+  }
+
+  function translateECAboutFeatures(rootArg) {
+    if (!/^\/about\/?$/u.test(globalThis.location?.pathname || '')) return;
+    for (const caption of ecHomeCandidates(rootArg, '.b-feature-box .b-feature-box-text > span')) {
+      const lead = caption.firstChild;
+      const lineBreak = caption.querySelector(':scope > br');
+      const emphasis = caption.querySelector(':scope > .b-feature-box-text-bold');
+      if (lead?.nodeType !== 3 || !lineBreak || !emphasis) continue;
+      const translation = DICT_EC['about-feature:' + lead.nodeValue.trim()];
+      if (!translation) continue;
+      const [action, detail] = translation.split('\n');
+      emphasis.textContent = detail;
+      caption.replaceChildren(action, lineBreak, emphasis);
     }
   }
 
@@ -849,6 +865,7 @@ export { EC_SKIP_SEL, PATTERNS_EC, bindECPieceTiles, bindECResetFilters, startEC
       translateECGlamourDataTooltips(rootArg);
       translateECCompanionGear(rootArg);
       translateECCreatorUI(rootArg);
+      translateECAboutFeatures(rootArg);
       // Match complete navigation captions before translating their fragments.
       translateECNavigation(rootArg);
       translateECDyePreviewHeading(rootArg);
