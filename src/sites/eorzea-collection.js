@@ -1,4 +1,4 @@
-import { DICT_EC } from '../core/data/dictionary.js';
+import { DICT_EC, lookupDutyName } from '../core/data/dictionary.js';
 import { SKIP_TAGS, _markScan, _zhixiaTitleKeep, localScope, queryIn, snapshotTranslationNodes } from '../core/dom.js';
 import { tryEnToZh } from '../core/item-resolver.js';
 import { resolveDyeColor } from '../core/data/data-manager.js';
@@ -519,6 +519,19 @@ export { EC_SKIP_SEL, PATTERNS_EC, bindECPieceTiles, bindECResetFilters, startEC
     }
   }
 
+  function translateECLatestPatch(rootArg) {
+    if (!/^\/latest-patch\/?$/u.test(globalThis.location?.pathname || '')) return;
+    for (const heading of ecHomeCandidates(rootArg, 'main :is(h2.subtitle, h3.minititle, h4.title)')) {
+      const source = heading.textContent.trim().replace(/\s+/gu, ' ');
+      const version = /^Patch\s+(\d+(?:\.\d+)+)(?:\s*[-–—]\s*.+)?$/iu.exec(source);
+      // EC can advance the number before correcting its subtitle. Prefer a verified title by number.
+      const patchTitle = version && DICT_EC['latest-patch:' + version[1]];
+      const localized = patchTitle ? '版本 ' + version[1] + '「' + patchTitle + '」'
+        : (heading.matches('h4.title') && lookupDutyName(source)) || ecUiLabel(source);
+      if (localized) ecSetVisibleText(heading, localized);
+    }
+  }
+
   function translateECDyePreviewHeading(rootArg) {
     if (ecIsDyePreview()) {
       translateECSplitHeading(rootArg, 'Preview', '预览', lead => lead === 'Dyes' ? '染色' : null);
@@ -866,6 +879,7 @@ export { EC_SKIP_SEL, PATTERNS_EC, bindECPieceTiles, bindECResetFilters, startEC
       translateECCompanionGear(rootArg);
       translateECCreatorUI(rootArg);
       translateECAboutFeatures(rootArg);
+      translateECLatestPatch(rootArg);
       // Match complete navigation captions before translating their fragments.
       translateECNavigation(rootArg);
       translateECDyePreviewHeading(rootArg);

@@ -320,6 +320,27 @@ test('EC 幻化详情：正向及反向关联标题共用词库，保留玩家�
   } finally { dom.close(); }
 });
 
+test('EC 最新版本页：按版本号取官译，复用副本词库并保留未知副标题', () => {
+  const dom = new TestWindow({ url: 'https://ffxiv.eorzeacollection.com/latest-patch' });
+  const d = dom.document;
+  try {
+    withGlobals({ document: d, window: dom, location: dom.location, Node: dom.Node, NodeFilter: dom.NodeFilter }, () => {
+      d.body.innerHTML = '<main><h2 class="subtitle">Patch 7.5 - Into the Mist</h2>' +
+        '<h3 class="minititle">— New Aliance Raid —</h3>' +
+        '<h4 class="title">Windurst: The Third Walk</h4>' +
+        '<h4 class="title">The Clyteum</h4>' +
+        '<h4 class="title">All Saints\' Wake</h4></main>';
+      translateECPage();
+      assert.deepEqual([...d.querySelectorAll('h2,h3,h4')].map(e => e.textContent),
+        ['版本 7.5「天际的行路」', '— 新增大型任务 —', '温达斯：第三巡行', '军工要地克吕提俄斯魔导工厂', '守护天节']);
+      const subtitle = d.querySelector('h2');
+      subtitle.textContent = 'Patch 8.42 - An Unverified Title';
+      translateECPage(subtitle.firstChild);
+      assert.equal(subtitle.textContent, '版本 8.42 - An Unverified Title');
+    });
+  } finally { dom.close(); }
+});
+
 test('EC 子页：资料片筛选、饰品部位、染色预览和玩家标题边界', () => {
   const dom = new TestWindow({ url: 'https://ffxiv.eorzeacollection.com/dyes' });
   const d = dom.document;
