@@ -1287,6 +1287,8 @@ export { DICT_MIRAMIRU, DICT, DICT_ACL, DICT_COMMON, DICT_EC, DICT_ENDCLOSET, DI
     'attire:FF14 制作マクロ自動生成ツール': 'FF14 制作宏自动生成工具',
     'attire:weapon-type:片手剣': '单手剑',
     'attire:weapon-type:盾': '盾',
+    'attire:weapon-card:片手剣': '骑士剑',
+    'attire:weapon-card:盾': '骑士盾',
     'attire:weapon-type:両手斧': '大斧',
     'attire:weapon-type:両手剣': '双手剑',
     'attire:weapon-type:ガンブレード': '枪刃',

@@ -1883,6 +1883,11 @@ test('装備手帳：保留站内分类入口与正文，仅以确切物品身�
       <div class="fl-text-row"><span class="fl-day-label">明日は</span><span class="fl-c-onsal">オンサル・ハカイル（終節戦）</span></div>
       <div class="fl-calendar-wrap"><div class="fl-calendar-label">FRONTLINE CALENDAR</div>
         <div id="fl-calendar"><a class="fl-rule" href="https://jp.finalfantasyxiv.com/lodestone/playguide/contentsguide/frontline/6/">オコチテ</a></div></div>
+      <a class="o--richmenu-item" href="/gladiator_s_arm/"><img src="/pld.jpg" alt=""><div class="a--richmenu-text">PLD</div></a>
+      <a class="o--richmenu-item" href="/shield/"><div class="a--richmenu-text">PLD</div></a>
+      <a class="o--richmenu-item" href="/reaper_s_arm/"><div class="a--richmenu-text">RPR</div></a>
+      <a class="o--richmenu-item" href="https://example.com/shield/"><div class="a--richmenu-text">PLD</div></a>
+      <a class="o--richmenu-item" href="/unknown/"><div class="a--richmenu-text">PLD</div></a>
       <p id="outside-calendar">月</p><p id="outside-map">氷</p>
       <p id="split-series">シ<a href="/category/seriesb/">リーズ武器一覧</a></p>
       <p id="other-split">シ<a href="/other/">リーズ武器一覧</a></p>
@@ -1891,7 +1896,9 @@ test('装備手帳：保留站内分类入口与正文，仅以确切物品身�
       <aside class="widget_recent_entries"><ul><li><a href="/lost-allagan/">アラガントームストーン:万物 ロストアラガン武器一覧</a></li><li><a href="/rose-du-desert/">ミラプリ：Rose du Désert</a></li></ul></aside>`;
     translateAttirePage();
     translateAttirePage();
-    assert.deepEqual([...d.querySelectorAll('.a--richmenu-text')].map(el=>el.textContent),['市场','PvP 装备']);
+    assert.deepEqual([...d.querySelectorAll('.a--richmenu-text')].map(el=>el.textContent),
+      ['市场','PvP 装备','骑士剑','骑士盾','钐镰客','PLD','PLD']);
+    assert.equal(d.querySelector('a[href="/gladiator_s_arm/"] img').getAttribute('src'),'/pld.jpg');
     assert.deepEqual([...d.querySelectorAll('#weekdays > span')].map(el=>el.textContent),['日','一','二','三','四','五','六','1']);
     assert.equal(d.querySelector('#outside-calendar').textContent,'月');
     assert.equal(d.querySelector('#outside-map').textContent,'氷');

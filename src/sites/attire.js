@@ -1179,6 +1179,15 @@ function localizeRichMenu() {
   for (const element of document.querySelectorAll('#postContent .a--richmenu-text')) {
     if (element.closest(EXCLUDED) || element.querySelector('a,input,textarea,[contenteditable]')) continue;
     const nodes = labelTextNodes(element, 'script,style,svg');
+    if (nodes.length === 1 && /^[A-Z]{3}$/u.test(nodes[0].data.trim())) {
+      const link = element.closest('a.o--richmenu-item[href]');
+      const weapon = link?.origin === location.origin && weaponPageAt(link.pathname);
+      if (weapon) {
+        const [job, type] = weapon;
+        const source = nodes[0].data.trim();
+        replaceLabel(element, source, DICT['attire:weapon-card:' + type] || jobName(job));
+      }
+    }
     if (nodes.length < 2) continue;
     const parts = nodes.map(n => n.data.trim());
     const combined = DICT['attire:' + parts.join('')] || DICT['attire:' + parts.join(' ')];
