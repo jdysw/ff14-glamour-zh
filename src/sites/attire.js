@@ -237,6 +237,13 @@ function articleName(source) {
   return tomestoneTitleName(source) || afSummaryName(source) || eventName(source) || uniqueItemName(source) || facewearArticleName(source) || groupArticleName(source);
 }
 
+const GLAMOUR_TITLE_PREFIX = /^(ミラプリ|幻化)\s*[:：](?=.)/u;
+
+function glamourTitleName(source) {
+  const prefix = GLAMOUR_TITLE_PREFIX.exec(source);
+  return prefix?.[1] === 'ミラプリ' ? uiName(prefix[1]) + '：' + source.slice(prefix[0].length) : null;
+}
+
 function localizeCard(card) {
   if (card.closest(EXCLUDED) || card.origin !== location.origin) return;
   const category = card.querySelector('.a--post-category');
@@ -245,9 +252,18 @@ function localizeCard(card) {
   // Some JIN:R list templates omit the category slug class and bookmark
   // relation. The explicit glamour category/title still protects creator text.
   const categoryLabel = category?.textContent.trim();
-  if (!categoryLabel || category.classList.contains('category-glamour')
-    || ['ミラプリ', '幻化'].includes(categoryLabel) || !source
-    || /^(?:ミラプリ|幻化)\s*[:：]/u.test(source)) return;
+  if (!source) return;
+  if (GLAMOUR_TITLE_PREFIX.test(source) || category?.classList.contains('category-glamour')
+      || ['ミラプリ', '幻化'].includes(categoryLabel)) {
+    replaceLabel(heading, source, glamourTitleName(source));
+    const current = heading.textContent.trim();
+    for (const image of card.querySelectorAll('img[alt]')) {
+      const localized = glamourTitleName(image.alt.trim());
+      if (localized === current) image.alt = localized;
+    }
+    return;
+  }
+  if (!categoryLabel) return;
   const exact = articleName(source);
   if (exact) replaceLabel(heading, source, exact);
   // Card images often repeat their heading in alt. Only replace that
@@ -266,10 +282,7 @@ function translateRecentPosts() {
   for (const link of document.querySelectorAll(RECENT)) {
     if (link.closest(EXCLUDED) || link.origin !== location.origin) continue;
     const source = link.textContent.trim();
-    // The native recent-post list has no category badge. Keep player titles
-    // (including their site's glamour prefix) rather than guessing by name.
-    if (/^ミラプリ\s*[:：]/u.test(source)) continue;
-    replaceLabel(link, source, articleName(source));
+    replaceLabel(link, source, GLAMOUR_TITLE_PREFIX.test(source) ? glamourTitleName(source) : articleName(source));
   }
 }
 
@@ -1286,9 +1299,7 @@ function translateBreadcrumb(title, previous, current) {
 
 function breadcrumbName(source, { glamour, search, staticPage, state, current }) {
   if (glamour) {
-    // The prefix belongs to the site; the title belongs to the author.
-    const prefix = /^ミラプリ[：:](?=\S|\s)/u.exec(source);
-    return prefix ? source.replace(prefix[0], '幻化：') : null;
+    return glamourTitleName(source);
   }
   if (state && state.localized === current && (source === state.source || source === state.previous)) return current;
   if (search) {
@@ -1636,6 +1647,7 @@ function translateAttirePage() {
   }
 
   const isGlamour = hasCategory('glamour');
+  if (isGlamour && nativeTitle) replaceLabel(title, nativeTitle, glamourTitleName(nativeTitle));
   if (!isGlamour) translateAcquisitionAccordionLabels();
   const itemDetail = translateOfficialItems(isGlamour ? null : title) && !isGlamour;
   if (itemDetail) translateEquipmentMetadata();

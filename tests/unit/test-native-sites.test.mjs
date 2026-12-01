@@ -1751,6 +1751,10 @@ test('装備手帳：保留站内分类入口与正文，仅以确切物品身�
         <a id="unverified" href="/other/">未収録色${jp}</a>
         <a id="author-link" href="/field-commanders-coat/">${jp}</a>
         <figure class="wp-block-table"><table><tbody><tr><td><a id="recipe-official" href="${official}${hash}/">${jp}</a></td></tr></tbody></table></figure>
+        <a class="c--post-link" rel="bookmark" id="related-glamour" href="/escapade-elegante/">
+          <img alt="ミラプリ： Escapade Élégante"><img alt="作者の肖像">
+          <div class="a--post-title">ミラプリ : Escapade Élégante</div><div class="a--post-category">幻化</div>
+        </a>
       </section>`;
     translateAttirePage();
     translateAttirePage();
@@ -1760,7 +1764,10 @@ test('装備手帳：保留站内分类入口与正文，仅以确切物品身�
     assert.equal(d.querySelector('#single').textContent,'未染色 '+zh);
     assert.equal(d.querySelector('#unverified').textContent,'未収録色'+jp);
     assert.equal(d.querySelector('#author-link').textContent,jp);
-    assert.equal(d.querySelector('#jinrPostTitle').textContent,'ミラプリ：Rose du Désert');
+    assert.equal(d.querySelector('#jinrPostTitle').textContent,'幻化：Rose du Désert');
+    assert.equal(d.querySelector('#related-glamour .a--post-title').textContent,'幻化： Escapade Élégante');
+    assert.deepEqual([...d.querySelectorAll('#related-glamour img')].map(img=>img.alt),['幻化： Escapade Élégante','作者の肖像']);
+    assert.equal(d.querySelector('#related-glamour').pathname,'/escapade-elegante/');
     assert.equal(d.querySelector('#breadCrumb li:last-child').textContent,'幻化：Rose du Désert');
     assert.equal(d.querySelector('.a--h2rich-maincopy').textContent,'幻化');
     assert.equal(d.querySelector('.a--h2rich-subcopy').hidden,true);
@@ -1931,7 +1938,7 @@ test('装備手帳：保留站内分类入口与正文，仅以确切物品身�
     assert.equal(d.querySelector('#other-split').textContent,'シリーズ武器一覧');
     assert.ok([...d.querySelectorAll('.a--h2rich-subcopy')].every(el=>el.hidden));
     assert.equal(d.querySelector('.a--post-title').textContent,'新生王国武器一览');
-    assert.deepEqual([...d.querySelectorAll('aside a')].map(el=>el.textContent),['亚拉戈万物神典石 亚拉戈失传武器一览','ミラプリ：Rose du Désert']);
+    assert.deepEqual([...d.querySelectorAll('aside a')].map(el=>el.textContent),['亚拉戈万物神典石 亚拉戈失传武器一览','幻化：Rose du Désert']);
     const menuSub = [...d.querySelectorAll('.a--h2rich-subcopy')].find(el=>!el.closest('.calendar'));
     menuSub.textContent = '別の見出し';
     translateAttirePage();
