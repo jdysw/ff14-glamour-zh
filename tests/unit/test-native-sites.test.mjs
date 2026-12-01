@@ -1878,7 +1878,12 @@ test('装備手帳：保留站内分类入口与正文，仅以确切物品身�
       <div class="calendar"><div><span class="a--h2rich-maincopy">月間FLカレンダー</span><h2 class="a--h2rich-subcopy">FRONTLINE CALENDAR</h2></div>
         <div><button id="prev-month">‹</button><button id="next-month">›</button></div>
         <div id="weekdays"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>1</span></div></div>
-      <p id="outside-calendar">月</p>
+      <div class="fl-text-label">FRONTLINE</div>
+      <div class="fl-text-row"><span class="fl-day-label">今日は</span><span class="fl-c-secure">外縁遺跡群（制圧戦）</span></div>
+      <div class="fl-text-row"><span class="fl-day-label">明日は</span><span class="fl-c-onsal">オンサル・ハカイル（終節戦）</span></div>
+      <div class="fl-calendar-wrap"><div class="fl-calendar-label">FRONTLINE CALENDAR</div>
+        <div id="fl-calendar"><a class="fl-rule" href="https://jp.finalfantasyxiv.com/lodestone/playguide/contentsguide/frontline/6/">オコチテ</a></div></div>
+      <p id="outside-calendar">月</p><p id="outside-map">氷</p>
       <p id="split-series">シ<a href="/category/seriesb/">リーズ武器一覧</a></p>
       <p id="other-split">シ<a href="/other/">リーズ武器一覧</a></p>
       <div><span class="a--h2rich-maincopy">メニュー</span><h2 class="a--h2rich-subcopy">MENU</h2></div>
@@ -1889,10 +1894,19 @@ test('装備手帳：保留站内分类入口与正文，仅以确切物品身�
     assert.deepEqual([...d.querySelectorAll('.a--richmenu-text')].map(el=>el.textContent),['市场','PvP 装备']);
     assert.deepEqual([...d.querySelectorAll('#weekdays > span')].map(el=>el.textContent),['日','一','二','三','四','五','六','1']);
     assert.equal(d.querySelector('#outside-calendar').textContent,'月');
+    assert.equal(d.querySelector('#outside-map').textContent,'氷');
+    assert.equal(d.querySelector('.fl-text-label').textContent,'纷争前线');
+    assert.equal(d.querySelector('.fl-calendar-label').textContent,'纷争前线月历');
+    assert.deepEqual([...d.querySelectorAll('.fl-text-row')].map(el=>el.textContent),
+      ['今天：周边遗迹群（阵地战）','明天：昂萨哈凯尔（竞争战）']);
+    assert.equal(d.querySelector('.fl-rule').textContent,'沃刻其特');
+    assert.equal(d.querySelector('.fl-rule').pathname,'/lodestone/playguide/contentsguide/frontline/6/');
     assert.equal(d.querySelector('#prev-month').textContent,'‹');
     assert.equal(d.querySelector('#next-month').textContent,'›');
     d.querySelector('#weekdays').innerHTML = '<span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>2</span>';
+    d.querySelector('#fl-calendar').innerHTML = '<div class="fl-date">2</div><a class="fl-rule">氷</a><a class="fl-rule">シルロ</a>';
     translateAttirePage();
+    assert.deepEqual([...d.querySelectorAll('#fl-calendar > *')].map(el=>el.textContent),['2','碎冰战','尘封秘岩']);
     assert.deepEqual([...d.querySelectorAll('#weekdays > span')].map(el=>el.textContent),['日','一','二','三','四','五','六','2']);
     assert.equal(d.querySelector('#split-series').textContent,'系列武器一览');
     assert.equal(d.querySelector('#split-series a').pathname,'/category/seriesb/');

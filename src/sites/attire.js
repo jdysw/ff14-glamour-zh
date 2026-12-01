@@ -1515,7 +1515,12 @@ function translateMacroLanding() {
 // character such as 月 or 火 is not a safe global dictionary key.
 function translateFrontlineCalendar() {
   const content = document.querySelector('body.home #postContent');
-  if (!content || !content.textContent.includes(uiName('月間FLカレンダー'))
+  if (!content) return;
+  for (const element of content.querySelectorAll('.fl-text-label,.fl-text-row > span,.fl-calendar-wrap .fl-calendar-label,#fl-calendar .fl-rule')) {
+    const source = element.textContent.trim();
+    replaceLabel(element, source, DICT['attire:frontline:' + source]);
+  }
+  if (!content.textContent.includes(uiName('月間FLカレンダー'))
       && !content.textContent.includes('月間FLカレンダー')
       && !content.textContent.includes('FRONTLINE CALENDAR')) return;
   const buttons = [...content.querySelectorAll('button')].filter(button => !button.closest(EXCLUDED));
