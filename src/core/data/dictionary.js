@@ -3519,6 +3519,9 @@ export { DICT_MIRAMIRU, DICT, DICT_ACL, DICT_COMMON, DICT_EC, DICT_ENDCLOSET, DI
     'Chocobo color preview': '陆行鸟颜色预览',
     'Color': '颜色',
     'Related Glamour': '关联幻化',
+    'glamour-relation:Updated version of': '此作品更新自',
+    'glamour-relation:Inspired by': '灵感来源',
+    'glamour-relation:Glamours inspired by this': '受此作品启发的幻化',
     'Submit your own glamour': '投稿幻化作品',
   };
 

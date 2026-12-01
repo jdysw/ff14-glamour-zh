@@ -240,7 +240,10 @@ export { EC_SKIP_SEL, PATTERNS_EC, bindECPieceTiles, bindECResetFilters, startEC
     // Only the Gearsets title translator is allowed to touch this H1.
     if (/^\/(?:gearset|accessories)\/[^/]+\/?$/.test(globalThis.location?.pathname || '')
         && p?.closest?.('h1:not(.is-mega-menu-title)')) return;
-    const next = trEC(raw);
+    const relation = p?.matches?.('section > .divider.is-background.has-text-primary')
+      && /^\/glamour\/\d+(?:\/|$)/u.test(globalThis.location?.pathname || '')
+      && DICT_EC['glamour-relation:' + raw.trim().replace(/\s+/gu, ' ')];
+    const next = relation ? raw.replace(raw.trim(), () => relation) : trEC(raw);
     if (next !== raw) {
       // Keep the original for diagnostics, not as an untranslated English hover tooltip.
       if (p?.dataset && !p.hasAttribute?.('title')) p.dataset.zhixiaSourceText = raw.trim();
