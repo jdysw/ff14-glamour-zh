@@ -1776,16 +1776,27 @@ test('装備手帳：保留站内分类入口与正文，仅以确切物品身�
     translateAttirePage();
     assert.equal(d.querySelector('h1').textContent,'冰雪废堡暮卫塔 军用武器一览');
     const coffer = 'ダークマホガニー・ウェポンチェスト〖ILv663〗 武器一覧';
+    const cofferCard = 'ダークマホガニー・ウェポンチェスト【ILv663】 武器一覧';
     const cofferZh = '深红木武器箱（品级663） 武器一览';
     d.body.innerHTML = `<div id="jinrPostMeta"><div class="a--post-cat"><a href="/category/seriesb/">シリーズ武器一覧</a></div></div>
-      <h1 id="jinrPostTitle">${coffer}</h1><section id="postContent"><a class="c--post-link" rel="bookmark" href="/dark-mahogany-weapon-coffer-il-663/"><h2 class="a--post-title">${coffer}</h2><span class="a--post-category category-seriesb">シリーズ武器一覧</span></a></section>
+      <h1 id="jinrPostTitle">${coffer}</h1><section id="postContent"><a class="c--post-link" rel="bookmark" href="/dark-mahogany-weapon-coffer-il-663/"><img src="/cover.jpg" alt="${cofferCard}"><h2 class="a--post-title">${cofferCard}</h2><span class="a--post-category category-seriesb">シリーズ武器一覧</span></a></section>
       <aside class="widget_recent_entries"><a href="/dark-mahogany-weapon-coffer-il-663/">${coffer}</a></aside>`;
     translateAttirePage();
     translateAttirePage();
     assert.equal(d.querySelector('h1').textContent,cofferZh);
     assert.equal(d.querySelector('.a--post-title').textContent,cofferZh);
+    assert.equal(d.querySelector('.c--post-link img').alt,cofferZh);
+    assert.equal(d.querySelector('.c--post-link img').getAttribute('src'),'/cover.jpg');
     assert.equal(d.querySelector('.widget_recent_entries a').textContent,cofferZh);
     assert.equal(d.querySelector('.c--post-link').pathname,'/dark-mahogany-weapon-coffer-il-663/');
+    assert.ok(_applyV3({candidatePolicy:1,
+      names:'アカシア・ウェポンチェスト【ILv669】\t相思木武器箱（品级669）\t0\t0'}));
+    d.querySelector('.a--post-title').textContent = 'アカシア・ウェポンチェスト〖ILv669〗武器一覧';
+    translateAttirePage();
+    assert.equal(d.querySelector('.a--post-title').textContent,'相思木武器箱（品级669） 武器一览');
+    d.querySelector('.a--post-title').textContent = 'アカシア・ウェポンチェスト【ILv668】 武器一覧';
+    translateAttirePage();
+    assert.equal(d.querySelector('.a--post-title').textContent,'アカシア・ウェポンチェスト【ILv668】 武器一覧');
     // Verify the same catalogue title in its actual card, article and alt
     // variants, without translating an unverified weapon family.
     d.body.innerHTML = `<div id="jinrPostMeta"><div class="a--post-cat"><a href="/category/seriesb/">シリーズ武器一覧</a></div></div>

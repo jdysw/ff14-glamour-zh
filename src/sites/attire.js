@@ -156,12 +156,17 @@ function flowerArticleName(source) {
   return base && base === blue.slice(2) ? base : null;
 }
 
-// Match only complete, verified weapon collection labels. Some cards and
-// article headers differ only in whitespace before the collection suffix.
+// Cards and article headings use different brackets around the same item level.
 function weaponSeriesArticleName(source) {
   const stem = source.slice(0, -'武器一覧'.length).trimEnd().replace(/\s+/gu, ' ');
-  return DICT['attire:' + source] || DICT['attire:' + stem + '武器一覧']
-    || DICT['attire:' + stem + ' 武器一覧'] || null;
+  const key = stem.replace(/【(ILv\d{1,4})】$/u, '〖$1〗');
+  const known = DICT['attire:' + source] || DICT['attire:' + key + '武器一覧']
+    || DICT['attire:' + key + ' 武器一覧'];
+  if (known) return known;
+  if (!/ウェポンチェスト〖ILv\d{1,4}〗$/u.test(key)) return null;
+  const nativeItem = key.replace(/〖(ILv\d{1,4})〗$/u, '【$1】');
+  const item = uniqueItemName(nativeItem);
+  return item ? item + ' ' + exactUiName('武器一覧') : null;
 }
 
 // These display titles are not individual item identities. Never use them for
