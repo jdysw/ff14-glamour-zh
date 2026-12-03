@@ -47,6 +47,14 @@ const api = new Function('DICT_EC', 'dictGetRevision', 'dataGetIndex', 'document
 
 const tr = api.ecGearsetDisplayName;
 assert.equal(tr('Phantom Vision Fending'), '幻境意象御敌套装');
+for (const [role, zh] of [
+  ['Fending', '御敌'], ['Maiming', '制敌'], ['Striking', '强袭'],
+  ['Scouting', '游击'], ['Aiming', '精准'], ['Casting', '咏咒'], ['Healing', '治愈'],
+]) {
+  assert.equal(tr(`Eden's Verse ${role} Set`), `伊甸之律${zh}套装`);
+  assert.equal(tr(`Eden's Promise ${role} Set`), `伊甸之晨${zh}套装`);
+}
+assert.equal(tr('Inferno Jacket Set'), '火神夹克衫');
 // 直接使用实测 EC /gearset/ceremonial-scouting 中的国服物品英中配对，
  // 不提前把 Ceremonial 放进任何人工 Gearsets 白名单。
 Object.assign(itemIndex, {

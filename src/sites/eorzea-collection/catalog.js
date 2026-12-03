@@ -41,6 +41,8 @@ const EC_GEARSET_ROLE_SERIES = new Map([
   ["Gajaskin", ["Aiming", "Fending", "Maiming", "Scouting", "Striking"]],
   ["Imperial", ["Aiming", "Casting", "Fending", "Healing"]],
   ["Snow Linen", ["Casting"]],
+  ["Eden's Verse", EC_GEARSET_ROLES],
+  ["Eden's Promise", EC_GEARSET_ROLES],
 ]);
 const EC_GEARSET_SINGLE_SERIES = new Set([
   "Beastmaster's", "Beast Herder's", "Successor's", 'Yozakura', "Zero's Luminary",
@@ -85,6 +87,9 @@ const EC_GEARSET_HOODED_FITS = Object.freeze({
 // 这些译名核对自 data/source/ff14-items.tsv（装备前缀或对应的 Attire/Armor 套装物品）。
 // 仅用于 EC Gearsets 标题，不混入单件装备译名与通用 UI 词典。
 const EC_GEARSET_NAME_EXTRAS = Object.freeze({
+  // EC raid-tier titles use the verified official armor-family stems.
+  "Eden's Verse": '伊甸之律', // Edenchoir bodies 29056–29092
+  "Eden's Promise": '伊甸之晨', // Edenmorn bodies 32295–32331
   // EC live Gearsets catalogue, distinct from the same-named earring pages.
   "Avalanche Brawler's": '雪崩斗手套装', // Item 52589
   "Cosmic Explorer's": '宇宙探索者套装', // Both gender variants 52599/52603
@@ -221,6 +226,7 @@ const EC_GEARSET_NAME_EXTRAS = Object.freeze({
 // EC labels every /gearset page "Set", but some verified pages link to only
 // one official item. Use that item's official name without a fabricated set suffix.
 const EC_SINGLE_ITEM_GEARSETS = new Map([
+  ['Inferno Jacket', '火神夹克衫'], // One wearable member, Item 17470
   ['Cloche', '花草帽'], // Item 7543
   ['Goblin', '哥布林兜帽'], // Item 7545
   ['Pelubill', '佩鲁佩鲁突骑帽'], // Item 44957

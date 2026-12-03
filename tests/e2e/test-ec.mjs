@@ -137,7 +137,7 @@ const checks = [
   ['说明页长段落容忍 HTML 换行，季节活动及规则正文翻译完整', await c.eval(`
     document.querySelector('#seasonal-events').textContent === '季节活动'
     && /^最后更新：.*2020.*1.*26/.test(document.querySelector('#policy-updated').textContent)
-    && document.querySelector('#about-copy').textContent.trim() === '不过，几个月之后，它才成为一个让玩家分享个人幻化、为自己的《最终幻想14》角色浏览海量穿搭的平台。'
+    && document.querySelector('#about-copy').textContent.trim() === '几个月后，玩家才可以在这里分享自己的幻化作品，也能为《最终幻想 14》里的角色浏览各式各样的搭配。'
     && document.querySelector('#rules-copy').textContent === '使用尚未在日服、北美服或欧服版本中推出的物品'
   `), null],
   ['说明页行内链接保留结构和地址', await c.eval(`(() => {
