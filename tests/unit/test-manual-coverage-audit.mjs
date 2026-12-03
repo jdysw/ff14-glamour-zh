@@ -75,7 +75,12 @@ const editorial='白のロングコートに黒赤金の豪華ながらもシャ
 const requirement='100回勝利で胴装備';
 const paragraph={tagName:'P',textContent:requirement+editorial,previousElementSibling:null};
 const gearNote=node('P','','');
-gearNote.closest=selector=>selector==='.c--accordion-contents p'?paragraph:selector.includes('.c--accordion-contents dd')?{}:null;
+const acquisition={previousElementSibling:{textContent:'入手方法などはこちら'}};
+gearNote.closest=selector=>{
+  if(selector==='.c--accordion-contents p')return paragraph;
+  if(selector==='.c--accordion-contents')return acquisition;
+  return selector==='#postContent'?{}:null;
+};
 const gearUrl='https://attire.jp/field-commanders-coat/';
 assert.equal(C.attireScope(gearNote,'text',gearUrl,editorial),'user');
 assert.equal(C.attireScope(gearNote,'text',gearUrl,requirement),'ui');

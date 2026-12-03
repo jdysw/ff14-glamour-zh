@@ -1,4 +1,4 @@
-import { DICT_EC } from '../core/data/dictionary.js';
+import { DICT_EC, lookupDutyName } from '../core/data/dictionary.js';
 import { SKIP_TAGS, _markScan, _zhixiaTitleKeep, localScope, queryIn, snapshotTranslationNodes } from '../core/dom.js';
 import { tryEnToZh } from '../core/item-resolver.js';
 import { resolveDyeColor } from '../core/data/data-manager.js';
@@ -240,11 +240,15 @@ export { EC_SKIP_SEL, PATTERNS_EC, bindECPieceTiles, bindECResetFilters, startEC
     // Only the Gearsets title translator is allowed to touch this H1.
     if (/^\/(?:gearset|accessories)\/[^/]+\/?$/.test(globalThis.location?.pathname || '')
         && p?.closest?.('h1:not(.is-mega-menu-title)')) return;
-    const next = trEC(raw);
+    const relation = p?.matches?.('section > .divider.is-background.has-text-primary')
+      && /^\/glamour\/\d+(?:\/|$)/u.test(globalThis.location?.pathname || '')
+      && DICT_EC['glamour-relation:' + raw.trim().replace(/\s+/gu, ' ')];
+    const next = relation ? raw.replace(raw.trim(), () => relation) : trEC(raw);
     if (next !== raw) {
       // Keep the original for diagnostics, not as an untranslated English hover tooltip.
       if (p?.dataset && !p.hasAttribute?.('title')) p.dataset.zhixiaSourceText = raw.trim();
-      node.nodeValue = next;
+      node.nodeValue = next.endsWith('， ') && p?.matches?.('.b-text-box-text') && node.nextSibling?.nodeName === 'I'
+        ? next.trimEnd() : next;
     }
   }
 
@@ -497,6 +501,34 @@ export { EC_SKIP_SEL, PATTERNS_EC, bindECPieceTiles, bindECResetFilters, startEC
       // Keep the native distinction between the styled and unstyled parts.
       bold.textContent = localizedLead;
       tail.nodeValue = localizedSuffix;
+    }
+  }
+
+  function translateECAboutFeatures(rootArg) {
+    if (!/^\/about\/?$/u.test(globalThis.location?.pathname || '')) return;
+    for (const caption of ecHomeCandidates(rootArg, '.b-feature-box .b-feature-box-text > span')) {
+      const lead = caption.firstChild;
+      const lineBreak = caption.querySelector(':scope > br');
+      const emphasis = caption.querySelector(':scope > .b-feature-box-text-bold');
+      if (lead?.nodeType !== 3 || !lineBreak || !emphasis) continue;
+      const translation = DICT_EC['about-feature:' + lead.nodeValue.trim()];
+      if (!translation) continue;
+      const [action, detail] = translation.split('\n');
+      emphasis.textContent = detail;
+      caption.replaceChildren(action, lineBreak, emphasis);
+    }
+  }
+
+  function translateECLatestPatch(rootArg) {
+    if (!/^\/latest-patch\/?$/u.test(globalThis.location?.pathname || '')) return;
+    for (const heading of ecHomeCandidates(rootArg, 'main :is(h2.subtitle, h3.minititle, h4.title)')) {
+      const source = heading.textContent.trim().replace(/\s+/gu, ' ');
+      const version = /^Patch\s+(\d+(?:\.\d+)+)(?:\s*[-–—]\s*.+)?$/iu.exec(source);
+      // EC can advance the number before correcting its subtitle. Prefer a verified title by number.
+      const patchTitle = version && DICT_EC['latest-patch:' + version[1]];
+      const localized = patchTitle ? '版本 ' + version[1] + '「' + patchTitle + '」'
+        : (heading.matches('h4.title') && lookupDutyName(source)) || ecUiLabel(source);
+      if (localized) ecSetVisibleText(heading, localized);
     }
   }
 
@@ -846,6 +878,8 @@ export { EC_SKIP_SEL, PATTERNS_EC, bindECPieceTiles, bindECResetFilters, startEC
       translateECGlamourDataTooltips(rootArg);
       translateECCompanionGear(rootArg);
       translateECCreatorUI(rootArg);
+      translateECAboutFeatures(rootArg);
+      translateECLatestPatch(rootArg);
       // Match complete navigation captions before translating their fragments.
       translateECNavigation(rootArg);
       translateECDyePreviewHeading(rootArg);
