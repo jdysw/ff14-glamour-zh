@@ -156,12 +156,17 @@ function flowerArticleName(source) {
   return base && base === blue.slice(2) ? base : null;
 }
 
-// Match only complete, verified weapon collection labels. Some cards and
-// article headers differ only in whitespace before the collection suffix.
+// Cards and article headings use different brackets around the same item level.
 function weaponSeriesArticleName(source) {
   const stem = source.slice(0, -'武器一覧'.length).trimEnd().replace(/\s+/gu, ' ');
-  return DICT['attire:' + source] || DICT['attire:' + stem + '武器一覧']
-    || DICT['attire:' + stem + ' 武器一覧'] || null;
+  const key = stem.replace(/【(ILv\d{1,4})】$/u, '〖$1〗');
+  const known = DICT['attire:' + source] || DICT['attire:' + key + '武器一覧']
+    || DICT['attire:' + key + ' 武器一覧'];
+  if (known) return known;
+  if (!/ウェポンチェスト〖ILv\d{1,4}〗$/u.test(key)) return null;
+  const nativeItem = key.replace(/〖(ILv\d{1,4})〗$/u, '【$1】');
+  const item = uniqueItemName(nativeItem);
+  return item ? item + ' ' + exactUiName('武器一覧') : null;
 }
 
 // These display titles are not individual item identities. Never use them for
@@ -232,6 +237,13 @@ function articleName(source) {
   return tomestoneTitleName(source) || afSummaryName(source) || eventName(source) || uniqueItemName(source) || facewearArticleName(source) || groupArticleName(source);
 }
 
+const GLAMOUR_TITLE_PREFIX = /^(ミラプリ|幻化)\s*[:：](?=.)/u;
+
+function glamourTitleName(source) {
+  const prefix = GLAMOUR_TITLE_PREFIX.exec(source);
+  return prefix?.[1] === 'ミラプリ' ? uiName(prefix[1]) + '：' + source.slice(prefix[0].length) : null;
+}
+
 function localizeCard(card) {
   if (card.closest(EXCLUDED) || card.origin !== location.origin) return;
   const category = card.querySelector('.a--post-category');
@@ -240,9 +252,18 @@ function localizeCard(card) {
   // Some JIN:R list templates omit the category slug class and bookmark
   // relation. The explicit glamour category/title still protects creator text.
   const categoryLabel = category?.textContent.trim();
-  if (!categoryLabel || category.classList.contains('category-glamour')
-    || ['ミラプリ', '幻化'].includes(categoryLabel) || !source
-    || /^(?:ミラプリ|幻化)\s*[:：]/u.test(source)) return;
+  if (!source) return;
+  if (GLAMOUR_TITLE_PREFIX.test(source) || category?.classList.contains('category-glamour')
+      || ['ミラプリ', '幻化'].includes(categoryLabel)) {
+    replaceLabel(heading, source, glamourTitleName(source));
+    const current = heading.textContent.trim();
+    for (const image of card.querySelectorAll('img[alt]')) {
+      const localized = glamourTitleName(image.alt.trim());
+      if (localized === current) image.alt = localized;
+    }
+    return;
+  }
+  if (!categoryLabel) return;
   const exact = articleName(source);
   if (exact) replaceLabel(heading, source, exact);
   // Card images often repeat their heading in alt. Only replace that
@@ -261,10 +282,7 @@ function translateRecentPosts() {
   for (const link of document.querySelectorAll(RECENT)) {
     if (link.closest(EXCLUDED) || link.origin !== location.origin) continue;
     const source = link.textContent.trim();
-    // The native recent-post list has no category badge. Keep player titles
-    // (including their site's glamour prefix) rather than guessing by name.
-    if (/^ミラプリ\s*[:：]/u.test(source)) continue;
-    replaceLabel(link, source, articleName(source));
+    replaceLabel(link, source, GLAMOUR_TITLE_PREFIX.test(source) ? glamourTitleName(source) : articleName(source));
   }
 }
 
@@ -1179,6 +1197,15 @@ function localizeRichMenu() {
   for (const element of document.querySelectorAll('#postContent .a--richmenu-text')) {
     if (element.closest(EXCLUDED) || element.querySelector('a,input,textarea,[contenteditable]')) continue;
     const nodes = labelTextNodes(element, 'script,style,svg');
+    if (nodes.length === 1 && /^[A-Z]{3}$/u.test(nodes[0].data.trim())) {
+      const link = element.closest('a.o--richmenu-item[href]');
+      const weapon = link?.origin === location.origin && weaponPageAt(link.pathname);
+      if (weapon) {
+        const [job, type] = weapon;
+        const source = nodes[0].data.trim();
+        replaceLabel(element, source, DICT['attire:weapon-card:' + type] || jobName(job));
+      }
+    }
     if (nodes.length < 2) continue;
     const parts = nodes.map(n => n.data.trim());
     const combined = DICT['attire:' + parts.join('')] || DICT['attire:' + parts.join(' ')];
@@ -1272,9 +1299,7 @@ function translateBreadcrumb(title, previous, current) {
 
 function breadcrumbName(source, { glamour, search, staticPage, state, current }) {
   if (glamour) {
-    // The prefix belongs to the site; the title belongs to the author.
-    const prefix = /^ミラプリ[：:](?=\S|\s)/u.exec(source);
-    return prefix ? source.replace(prefix[0], '幻化：') : null;
+    return glamourTitleName(source);
   }
   if (state && state.localized === current && (source === state.source || source === state.previous)) return current;
   if (search) {
@@ -1515,7 +1540,12 @@ function translateMacroLanding() {
 // character such as 月 or 火 is not a safe global dictionary key.
 function translateFrontlineCalendar() {
   const content = document.querySelector('body.home #postContent');
-  if (!content || !content.textContent.includes(uiName('月間FLカレンダー'))
+  if (!content) return;
+  for (const element of content.querySelectorAll('.fl-text-label,.fl-text-row > span,.fl-calendar-wrap .fl-calendar-label,#fl-calendar .fl-rule')) {
+    const source = element.textContent.trim();
+    replaceLabel(element, source, DICT['attire:frontline:' + source]);
+  }
+  if (!content.textContent.includes(uiName('月間FLカレンダー'))
       && !content.textContent.includes('月間FLカレンダー')
       && !content.textContent.includes('FRONTLINE CALENDAR')) return;
   const buttons = [...content.querySelectorAll('button')].filter(button => !button.closest(EXCLUDED));
@@ -1617,6 +1647,7 @@ function translateAttirePage() {
   }
 
   const isGlamour = hasCategory('glamour');
+  if (isGlamour && nativeTitle) replaceLabel(title, nativeTitle, glamourTitleName(nativeTitle));
   if (!isGlamour) translateAcquisitionAccordionLabels();
   const itemDetail = translateOfficialItems(isGlamour ? null : title) && !isGlamour;
   if (itemDetail) translateEquipmentMetadata();

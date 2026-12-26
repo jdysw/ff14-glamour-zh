@@ -115,6 +115,7 @@ export const SITES = {
       { id: 'glamours', url: 'https://ffxiv.eorzeacollection.com/glamours', type: 'list' },
       { id: 'gearsets', url: 'https://ffxiv.eorzeacollection.com/gearsets', type: 'list' },
       { id: 'about', url: 'https://ffxiv.eorzeacollection.com/about', type: 'misc' },
+      { id: 'latest-patch', url: 'https://ffxiv.eorzeacollection.com/latest-patch', type: 'misc' },
     ],
   },
   fc: {

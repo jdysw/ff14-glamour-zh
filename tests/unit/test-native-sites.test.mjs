@@ -1751,6 +1751,10 @@ test('装備手帳：保留站内分类入口与正文，仅以确切物品身�
         <a id="unverified" href="/other/">未収録色${jp}</a>
         <a id="author-link" href="/field-commanders-coat/">${jp}</a>
         <figure class="wp-block-table"><table><tbody><tr><td><a id="recipe-official" href="${official}${hash}/">${jp}</a></td></tr></tbody></table></figure>
+        <a class="c--post-link" rel="bookmark" id="related-glamour" href="/escapade-elegante/">
+          <img alt="ミラプリ： Escapade Élégante"><img alt="作者の肖像">
+          <div class="a--post-title">ミラプリ : Escapade Élégante</div><div class="a--post-category">幻化</div>
+        </a>
       </section>`;
     translateAttirePage();
     translateAttirePage();
@@ -1760,7 +1764,10 @@ test('装備手帳：保留站内分类入口与正文，仅以确切物品身�
     assert.equal(d.querySelector('#single').textContent,'未染色 '+zh);
     assert.equal(d.querySelector('#unverified').textContent,'未収録色'+jp);
     assert.equal(d.querySelector('#author-link').textContent,jp);
-    assert.equal(d.querySelector('#jinrPostTitle').textContent,'ミラプリ：Rose du Désert');
+    assert.equal(d.querySelector('#jinrPostTitle').textContent,'幻化：Rose du Désert');
+    assert.equal(d.querySelector('#related-glamour .a--post-title').textContent,'幻化： Escapade Élégante');
+    assert.deepEqual([...d.querySelectorAll('#related-glamour img')].map(img=>img.alt),['幻化： Escapade Élégante','作者の肖像']);
+    assert.equal(d.querySelector('#related-glamour').pathname,'/escapade-elegante/');
     assert.equal(d.querySelector('#breadCrumb li:last-child').textContent,'幻化：Rose du Désert');
     assert.equal(d.querySelector('.a--h2rich-maincopy').textContent,'幻化');
     assert.equal(d.querySelector('.a--h2rich-subcopy').hidden,true);
@@ -1776,16 +1783,27 @@ test('装備手帳：保留站内分类入口与正文，仅以确切物品身�
     translateAttirePage();
     assert.equal(d.querySelector('h1').textContent,'冰雪废堡暮卫塔 军用武器一览');
     const coffer = 'ダークマホガニー・ウェポンチェスト〖ILv663〗 武器一覧';
+    const cofferCard = 'ダークマホガニー・ウェポンチェスト【ILv663】 武器一覧';
     const cofferZh = '深红木武器箱（品级663） 武器一览';
     d.body.innerHTML = `<div id="jinrPostMeta"><div class="a--post-cat"><a href="/category/seriesb/">シリーズ武器一覧</a></div></div>
-      <h1 id="jinrPostTitle">${coffer}</h1><section id="postContent"><a class="c--post-link" rel="bookmark" href="/dark-mahogany-weapon-coffer-il-663/"><h2 class="a--post-title">${coffer}</h2><span class="a--post-category category-seriesb">シリーズ武器一覧</span></a></section>
+      <h1 id="jinrPostTitle">${coffer}</h1><section id="postContent"><a class="c--post-link" rel="bookmark" href="/dark-mahogany-weapon-coffer-il-663/"><img src="/cover.jpg" alt="${cofferCard}"><h2 class="a--post-title">${cofferCard}</h2><span class="a--post-category category-seriesb">シリーズ武器一覧</span></a></section>
       <aside class="widget_recent_entries"><a href="/dark-mahogany-weapon-coffer-il-663/">${coffer}</a></aside>`;
     translateAttirePage();
     translateAttirePage();
     assert.equal(d.querySelector('h1').textContent,cofferZh);
     assert.equal(d.querySelector('.a--post-title').textContent,cofferZh);
+    assert.equal(d.querySelector('.c--post-link img').alt,cofferZh);
+    assert.equal(d.querySelector('.c--post-link img').getAttribute('src'),'/cover.jpg');
     assert.equal(d.querySelector('.widget_recent_entries a').textContent,cofferZh);
     assert.equal(d.querySelector('.c--post-link').pathname,'/dark-mahogany-weapon-coffer-il-663/');
+    assert.ok(_applyV3({candidatePolicy:1,
+      names:'アカシア・ウェポンチェスト【ILv669】\t相思木武器箱（品级669）\t0\t0'}));
+    d.querySelector('.a--post-title').textContent = 'アカシア・ウェポンチェスト〖ILv669〗武器一覧';
+    translateAttirePage();
+    assert.equal(d.querySelector('.a--post-title').textContent,'相思木武器箱（品级669） 武器一览');
+    d.querySelector('.a--post-title').textContent = 'アカシア・ウェポンチェスト【ILv668】 武器一覧';
+    translateAttirePage();
+    assert.equal(d.querySelector('.a--post-title').textContent,'アカシア・ウェポンチェスト【ILv668】 武器一覧');
     // Verify the same catalogue title in its actual card, article and alt
     // variants, without translating an unverified weapon family.
     d.body.innerHTML = `<div id="jinrPostMeta"><div class="a--post-cat"><a href="/category/seriesb/">シリーズ武器一覧</a></div></div>
@@ -1878,7 +1896,17 @@ test('装備手帳：保留站内分类入口与正文，仅以确切物品身�
       <div class="calendar"><div><span class="a--h2rich-maincopy">月間FLカレンダー</span><h2 class="a--h2rich-subcopy">FRONTLINE CALENDAR</h2></div>
         <div><button id="prev-month">‹</button><button id="next-month">›</button></div>
         <div id="weekdays"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>1</span></div></div>
-      <p id="outside-calendar">月</p>
+      <div class="fl-text-label">FRONTLINE</div>
+      <div class="fl-text-row"><span class="fl-day-label">今日は</span><span class="fl-c-secure">外縁遺跡群（制圧戦）</span></div>
+      <div class="fl-text-row"><span class="fl-day-label">明日は</span><span class="fl-c-onsal">オンサル・ハカイル（終節戦）</span></div>
+      <div class="fl-calendar-wrap"><div class="fl-calendar-label">FRONTLINE CALENDAR</div>
+        <div id="fl-calendar"><a class="fl-rule" href="https://jp.finalfantasyxiv.com/lodestone/playguide/contentsguide/frontline/6/">オコチテ</a></div></div>
+      <a class="o--richmenu-item" href="/gladiator_s_arm/"><img src="/pld.jpg" alt=""><div class="a--richmenu-text">PLD</div></a>
+      <a class="o--richmenu-item" href="/shield/"><div class="a--richmenu-text">PLD</div></a>
+      <a class="o--richmenu-item" href="/reaper_s_arm/"><div class="a--richmenu-text">RPR</div></a>
+      <a class="o--richmenu-item" href="https://example.com/shield/"><div class="a--richmenu-text">PLD</div></a>
+      <a class="o--richmenu-item" href="/unknown/"><div class="a--richmenu-text">PLD</div></a>
+      <p id="outside-calendar">月</p><p id="outside-map">氷</p>
       <p id="split-series">シ<a href="/category/seriesb/">リーズ武器一覧</a></p>
       <p id="other-split">シ<a href="/other/">リーズ武器一覧</a></p>
       <div><span class="a--h2rich-maincopy">メニュー</span><h2 class="a--h2rich-subcopy">MENU</h2></div>
@@ -1886,20 +1914,31 @@ test('装備手帳：保留站内分类入口与正文，仅以确切物品身�
       <aside class="widget_recent_entries"><ul><li><a href="/lost-allagan/">アラガントームストーン:万物 ロストアラガン武器一覧</a></li><li><a href="/rose-du-desert/">ミラプリ：Rose du Désert</a></li></ul></aside>`;
     translateAttirePage();
     translateAttirePage();
-    assert.deepEqual([...d.querySelectorAll('.a--richmenu-text')].map(el=>el.textContent),['市场','PvP 装备']);
+    assert.deepEqual([...d.querySelectorAll('.a--richmenu-text')].map(el=>el.textContent),
+      ['市场','PvP 装备','骑士剑','骑士盾','钐镰客','PLD','PLD']);
+    assert.equal(d.querySelector('a[href="/gladiator_s_arm/"] img').getAttribute('src'),'/pld.jpg');
     assert.deepEqual([...d.querySelectorAll('#weekdays > span')].map(el=>el.textContent),['日','一','二','三','四','五','六','1']);
     assert.equal(d.querySelector('#outside-calendar').textContent,'月');
+    assert.equal(d.querySelector('#outside-map').textContent,'氷');
+    assert.equal(d.querySelector('.fl-text-label').textContent,'纷争前线');
+    assert.equal(d.querySelector('.fl-calendar-label').textContent,'纷争前线月历');
+    assert.deepEqual([...d.querySelectorAll('.fl-text-row')].map(el=>el.textContent),
+      ['今天：周边遗迹群（阵地战）','明天：昂萨哈凯尔（竞争战）']);
+    assert.equal(d.querySelector('.fl-rule').textContent,'沃刻其特');
+    assert.equal(d.querySelector('.fl-rule').pathname,'/lodestone/playguide/contentsguide/frontline/6/');
     assert.equal(d.querySelector('#prev-month').textContent,'‹');
     assert.equal(d.querySelector('#next-month').textContent,'›');
     d.querySelector('#weekdays').innerHTML = '<span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>2</span>';
+    d.querySelector('#fl-calendar').innerHTML = '<div class="fl-date">2</div><a class="fl-rule">氷</a><a class="fl-rule">シルロ</a>';
     translateAttirePage();
+    assert.deepEqual([...d.querySelectorAll('#fl-calendar > *')].map(el=>el.textContent),['2','碎冰战','尘封秘岩']);
     assert.deepEqual([...d.querySelectorAll('#weekdays > span')].map(el=>el.textContent),['日','一','二','三','四','五','六','2']);
     assert.equal(d.querySelector('#split-series').textContent,'系列武器一览');
     assert.equal(d.querySelector('#split-series a').pathname,'/category/seriesb/');
     assert.equal(d.querySelector('#other-split').textContent,'シリーズ武器一覧');
     assert.ok([...d.querySelectorAll('.a--h2rich-subcopy')].every(el=>el.hidden));
     assert.equal(d.querySelector('.a--post-title').textContent,'新生王国武器一览');
-    assert.deepEqual([...d.querySelectorAll('aside a')].map(el=>el.textContent),['亚拉戈万物神典石 亚拉戈失传武器一览','ミラプリ：Rose du Désert']);
+    assert.deepEqual([...d.querySelectorAll('aside a')].map(el=>el.textContent),['亚拉戈万物神典石 亚拉戈失传武器一览','幻化：Rose du Désert']);
     const menuSub = [...d.querySelectorAll('.a--h2rich-subcopy')].find(el=>!el.closest('.calendar'));
     menuSub.textContent = '別の見出し';
     translateAttirePage();

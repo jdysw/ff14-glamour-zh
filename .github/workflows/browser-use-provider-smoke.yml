@@ -2,7 +2,7 @@ name: Browser Use EC catalogue batch
 # Single user-requested public-page diagnostic. No proxy rotation or automatic retry.
 on:
   pull_request:
-    types: [synchronize]
+    types: [opened, synchronize]
     paths:
       - '.github/workflows/browser-use-provider-smoke.yml'
       - 'tools/coverage-audit/ec-cloud-smoke.py'
@@ -14,7 +14,7 @@ permissions:
   actions: read
 jobs:
   ec:
-    if: ${{ github.event.pull_request.number == 80 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'fix/attire-localization-coverage' && github.event.before == '845c3fed96aaec72c1ad2664c2beeb9c01836671' && github.run_attempt == 1 }}
+    if: ${{ github.event.pull_request.number == 81 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'fix/ec-gearset-coverage-followup' && github.run_attempt == 1 }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -30,7 +30,7 @@ jobs:
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: ec-cloud-smoke-redacted
-          run-id: '46463865854'
+          run-id: '46465360558'
           github-token: ${{ github.token }}
           path: tests/.cache/ec-resume/
       - name: Retrieve initial redacted catalogue observations
@@ -59,7 +59,7 @@ jobs:
           npm ci
           npm run build
           mkdir -p tests/.cache/ec-cloud-raw
-          node --input-type=module -e "import {SITES} from './tools/coverage-audit/audit.mjs';import {COLLECTOR_JS,AUDIT_READY_JS} from './tools/coverage-audit/coverage-collector.mjs';import {GM_STUB} from './tools/coverage-audit/run-scan.mjs';import {v3CacheEntries} from './tests/helpers/v3-cache.mjs';process.stdout.write(JSON.stringify({mode:'catalog',priorityPages:['https://ffxiv.eorzeacollection.com/gearsets?page=23','https://ffxiv.eorzeacollection.com/gearsets?page=24'],pageInteractions:{'https://ffxiv.eorzeacollection.com/gearsets?page=23':'rarity'},priorityDetails:['https://ffxiv.eorzeacollection.com/gearset/ktiseos-scouting','https://ffxiv.eorzeacollection.com/gearset/ktiseos-aiming','https://ffxiv.eorzeacollection.com/gearset/scarlet-moko-crafting','https://ffxiv.eorzeacollection.com/gearset/manganese-behemoth-king','https://ffxiv.eorzeacollection.com/gearset/kumbhiraskin-rising-dragon','https://ffxiv.eorzeacollection.com/gearset/palaka-fending','https://ffxiv.eorzeacollection.com/gearset/saigaskin-maiming','https://ffxiv.eorzeacollection.com/gearset/snow-linen-crafting','https://ffxiv.eorzeacollection.com/gearset/imperial-casting','https://ffxiv.eorzeacollection.com/gearset/high-durium-fending'],pages:[...SITES.ec.pages.filter(p=>p.id==='gearsets'||p.id==='glamours'),...['accessories','facewear','fashion-accessories'].map(id=>({id,url:'https://ffxiv.eorzeacollection.com/'+id,type:'list'}))],collector:COLLECTOR_JS,ready:AUDIT_READY_JS,gm:GM_STUB,entries:v3CacheEntries('ec')}))" > tests/.cache/ec-cloud-inputs.json
+          node --input-type=module -e "import {SITES} from './tools/coverage-audit/audit.mjs';import {COLLECTOR_JS,AUDIT_READY_JS} from './tools/coverage-audit/coverage-collector.mjs';import {GM_STUB} from './tools/coverage-audit/run-scan.mjs';import {v3CacheEntries} from './tests/helpers/v3-cache.mjs';process.stdout.write(JSON.stringify({mode:'catalog',priorityPages:['https://ffxiv.eorzeacollection.com/gearsets?page=25','https://ffxiv.eorzeacollection.com/gearsets?page=26'],pageInteractions:{'https://ffxiv.eorzeacollection.com/gearsets?page=25':'rarity'},priorityDetails:['https://ffxiv.eorzeacollection.com/gearset/scarlet-black-griffin','https://ffxiv.eorzeacollection.com/gearset/snow-linen-casting','https://ffxiv.eorzeacollection.com/gearset/imperial-fending','https://ffxiv.eorzeacollection.com/gearset/darkhempen-crafting','https://ffxiv.eorzeacollection.com/gearset/darkhempen-gathering','https://ffxiv.eorzeacollection.com/gearset/gajaskin-fending','https://ffxiv.eorzeacollection.com/gearset/bookwyrms','https://ffxiv.eorzeacollection.com/gearset/harvesters','https://ffxiv.eorzeacollection.com/gearset/therapeutes','https://ffxiv.eorzeacollection.com/gearset/viera-male'],pages:[...SITES.ec.pages.filter(p=>p.id==='gearsets'||p.id==='glamours'),...['accessories','facewear','fashion-accessories'].map(id=>({id,url:'https://ffxiv.eorzeacollection.com/'+id,type:'list'}))],collector:COLLECTOR_JS,ready:AUDIT_READY_JS,gm:GM_STUB,entries:v3CacheEntries('ec')}))" > tests/.cache/ec-cloud-inputs.json
           node tests/run.mjs test-coverage-audit test-ec-gearsets unit/test-native-ec.test.mjs
           python3 -m py_compile tools/coverage-audit/ec-cloud-smoke.py tools/coverage-audit/ec-catalog-audit.py
           python3 -m pip install 'playwright==1.55.0'
